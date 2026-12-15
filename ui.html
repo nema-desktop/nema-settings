@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nema Settings</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6fed'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--tx:#161a21;--mut:#697386;--line:#e3e6ec;--acc:#2f6fed;--r:14px;--sh:0 1px 2px rgba(20,30,50,.05),0 6px 20px rgba(20,30,50,.05)}
+[data-theme=dark]{--bg:#12151b;--card:#1b1f27;--tx:#eef1f6;--mut:#9aa4b5;--line:#2a303b;--sh:0 1px 2px rgba(0,0,0,.4)}
+[data-acc=teal]{--acc:#0e9f9d}[data-acc=green]{--acc:#1f9d55}[data-acc=violet]{--acc:#7c5cf0}[data-acc=rose]{--acc:#e1457a}[data-acc=orange]{--acc:#e8751a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic",sans-serif;display:flex;min-height:100vh}
+aside{width:250px;flex:none;padding:18px 14px;border-inline-end:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 8px 12px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#fff}
+#q{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;margin-bottom:8px}
+#q:focus,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:none;color:var(--tx);font:inherit;border-radius:10px;cursor:pointer;text-align:start}
+nav button:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+nav button.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:600}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{flex:1;padding:28px clamp(16px,4vw,48px);max-width:900px}
+h1{font-size:26px;margin:0 0 18px}
+h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:26px 0 10px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{min-width:0}.row .l b{font-weight:600;display:block}.row .l span{color:var(--mut);font-size:13px}
+.row.off{opacity:.55}.na{font-size:12px;color:var(--mut);display:block}
+.rng{display:flex;align-items:center;gap:12px;width:min(320px,50%)}.rng b{min-width:44px;text-align:end;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--acc);height:28px}
+.sw{position:relative;display:inline-block;width:46px;height:26px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:#b8bfcc;border-radius:99px;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i::after{inset-inline-start:23px}
+.sw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;background:color-mix(in srgb,var(--mut) 14%,transparent);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--tx);padding:6px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:var(--sh);font-weight:600}
+.sw-c{display:flex;gap:10px;flex-wrap:wrap}.sw-c button{width:28px;height:28px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw-c button.on{box-shadow:0 0 0 2px var(--tx)}
+.hero{padding:22px;display:flex;gap:18px;align-items:center;margin-bottom:18px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#000));color:#fff;border:0}
+.hero h1{margin:0;font-size:24px}.hero p{margin:2px 0 0;opacity:.85}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;cursor:pointer;text-align:start;box-shadow:var(--sh)}
+.tile.on{background:var(--acc);color:#fff;border-color:transparent}.tile small{opacity:.75}.tile:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{padding:16px}.stat small{color:var(--mut)}.stat b{display:block;font-size:20px;margin:2px 0 8px}
+.bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--mut) 20%,transparent);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+table{width:100%;border-collapse:collapse}td{padding:12px 18px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td:first-child{color:var(--mut);width:36%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 18px}.chip{padding:3px 11px;border-radius:99px;font-size:13px;border:1px solid var(--line)}.chip.ok{color:#1f9d55;border-color:currentColor}.chip.no{color:var(--mut)}
+.btn{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);color:#fff;border-color:transparent}
+.btns{display:flex;gap:10px;flex-wrap:wrap;padding:16px 18px}
+#toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(-50%) translateY(30px);background:#1c2230;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#toast.s{opacity:1;transform:translateX(-50%) translateY(0)}#toast.e{background:#c0392b}
+.empty{color:var(--mut);padding:30px;text-align:center}
+@media(max-width:760px){body{flex-direction:column}aside{width:auto;height:auto;position:static;border-inline-end:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto;gap:4px}nav button{width:auto;white-space:nowrap}.rng{width:45%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M6 19V5l12 14V5"/></svg></div>Nema Settings</div>
+  <input id="q" type="search" autocomplete="off">
+  <nav id="nav"></nav>
+</aside>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const TOKEN="__NEMA_TOKEN__";
+const T={
+en:{search:"Search settings",home:"Overview",display:"Display",sound:"Sound & alerts",network:"Network",power:"Power",system:"System",appearance:"Appearance",about:"About",
+volume:"Volume",volume_d:"Master output volume",mute:"Mute",mute_d:"Silence all sound output",brightness:"Brightness",brightness_d:"Screen backlight level",
+theme:"Color theme",theme_d:"Light or dark system appearance",nightlight:"Night light",nightlight_d:"Warmer colors in the evening",
+dnd:"Do not disturb",dnd_d:"Hide notification banners",wifi:"Wi-Fi",wifi_d:"Wireless network radio",bluetooth:"Bluetooth",bluetooth_d:"Bluetooth radio",
+"nema.lang":"Language",
+"nema.lang_d":"Interface language of Nema Settings","nema.accent":"Accent color","nema.accent_d":"Highlight color used by Nema","nema.mode":"Nema appearance","nema.mode_d":"Light, dark, or follow the browser",
+light:"Light",dark:"Dark",auto:"Auto",ar:"العربية",en:"English",blue:"Blue",teal:"Teal",green:"Green",violet:"Violet",rose:"Rose",orange:"Orange",
+on:"On",off:"Off",na:"Not available here",needs:"Needs",saved:"Saved",err:"Failed",quick:"Quick settings",levels:"Levels",
+battery:"Battery",ram:"Memory",disk:"Disk",uptime:"Uptime",nobat:"No battery",charging:"charging",
+os:"System",kernel:"Kernel",arch:"Architecture",host:"Device name",user:"User",desktop:"Desktop",session:"Session",cpus:"CPU cores",time:"Local time",
+tools:"Detected tools",ips:"Network addresses",none:"None",actions:"Actions",lock:"Lock screen",sleep:"Suspend",confirm_lock:"Lock the screen now?",confirm_sleep:"Suspend the computer now?",
+quit:"Quit Nema",bye:"Nema Settings has stopped. You can close this tab.",ver:"Version",about_t:"A standalone settings center written in C. It talks to your desktop through its native tools, runs locally only, and needs no libraries.",
+results:"Search results",noresults:"No matching settings",free:"free"},
+ar:{search:"ابحث في الإعدادات",home:"نظرة عامة",display:"الشاشة",sound:"الصوت والتنبيهات",network:"الشبكة",power:"الطاقة",system:"النظام",appearance:"المظهر",about:"حول",
+volume:"مستوى الصوت",volume_d:"مستوى صوت الإخراج الرئيسي",mute:"كتم الصوت",mute_d:"إيقاف كل مخرجات الصوت",brightness:"السطوع",brightness_d:"مستوى إضاءة الشاشة",
+theme:"سمة الألوان",theme_d:"مظهر النظام فاتح أو داكن",nightlight:"الإضاءة الليلية",nightlight_d:"ألوان أدفأ في المساء",
+dnd:"عدم الإزعاج",dnd_d:"إخفاء إشعارات الشاشة المنبثقة",wifi:"الواي فاي",wifi_d:"راديو الشبكة اللاسلكية",bluetooth:"البلوتوث",bluetooth_d:"راديو البلوتوث",
+"nema.lang":"اللغة","nema.lang_d":"لغة واجهة Nema Settings","nema.accent":"لون التمييز","nema.accent_d":"اللون المستخدم في واجهة Nema","nema.mode":"مظهر Nema","nema.mode_d":"فاتح أو داكن أو حسب المتصفح",
+light:"فاتح",dark:"داكن",auto:"تلقائي",ar:"العربية",en:"English",blue:"أزرق",teal:"فيروزي",green:"أخضر",violet:"بنفسجي",rose:"وردي",orange:"برتقالي",
+on:"مفعّل",off:"متوقف",na:"غير متاح هنا",needs:"يحتاج",saved:"تم الحفظ",err:"فشل",quick:"إعدادات سريعة",levels:"المستويات",
+battery:"البطارية",ram:"الذاكرة",disk:"القرص",uptime:"مدة التشغيل",nobat:"لا توجد بطارية",charging:"قيد الشحن",
+os:"النظام",kernel:"النواة",arch:"المعمارية",host:"اسم الجهاز",user:"المستخدم",desktop:"سطح المكتب",session:"الجلسة",cpus:"أنوية المعالج",time:"الوقت المحلي",
+tools:"الأدوات المكتشفة",ips:"عناوين الشبكة",none:"لا يوجد",actions:"إجراءات",lock:"قفل الشاشة",sleep:"إسبات مؤقت",confirm_lock:"قفل الشاشة الآن؟",confirm_sleep:"تعليق الجهاز الآن؟",
+quit:"إغلاق Nema",bye:"توقف Nema Settings. يمكنك إغلاق هذه التبويبة.",ver:"الإصدار",about_t:"مركز إعدادات مستقل مكتوب بلغة C. يتعامل مع سطح مكتبك عبر أدواته الأصلية، ويعمل محليًا فقط، ولا يحتاج أي مكتبات.",
+results:"نتائج البحث",noresults:"لا توجد إعدادات مطابقة",free:"متاح"}};
+const IC={home:"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",display:"M3 4h18v12H3z M8 20h8 M12 16v4",
+sound:"M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13",network:"M2 9a15 15 0 0 1 20 0 M5 12.5a10 10 0 0 1 14 0 M8.5 16a5 5 0 0 1 7 0 M12 19.5h.01",
+power:"M12 2v10 M18.4 6.6a9 9 0 1 1-12.8 0",system:"M6 6h12v12H6z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4",
+appearance:"M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6",about:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01"};
+const PAGES=["home","display","sound","network","power","system","appearance","about"];
+const ROWS={display:["brightness","theme","nightlight"],sound:["volume","mute","dnd"],network:["wifi","bluetooth"],appearance:["nema.lang","nema.mode","nema.accent"]};
+const ACC={blue:"#2f6fed",teal:"#0e9f9d",green:"#1f9d55",violet:"#7c5cf0",rose:"#e1457a",orange:"#e8751a"};
+let lang="en",S={},I=null,page="home",query="",drag=false,timers={};
+const $=s=>document.querySelector(s);
+const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id=k=>k.replace(/\W/g,"_");
+const icon=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
+async function api(p,m){const r=await fetch(p,{method:m||"GET",headers:{"X-Nema-Token":TOKEN}});return r.json()}
+function toast(m,e){const x=$("#toast");x.textContent=m;x.className=e?"e s":"s";clearTimeout(toast.h);toast.h=setTimeout(()=>x.className="",2200)}
+function gb(n){return n<0?"–":(n/1073741824).toFixed(1)+" GB"}
+function dur(s){if(s<0)return"–";const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+"d ":"")+h+"h "+m+"m"}
+
+function applyNema(){
+  const L=S["nema.lang"],A=S["nema.accent"],M=S["nema.mode"];
+  if(L&&L.value){lang=L.value;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr"}
+  if(A&&A.value)document.documentElement.dataset.acc=A.value;
+  const dark=M&&M.value==="dark"||(M&&M.value==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  $("#q").placeholder=t("search");
+}
+function ctl(k){
+  const s=S[k];if(!s||!s.supported)return"";
+  const dis=s.writable?"":"disabled";
+  if(s.type==="range")return`<div class="rng"><input type="range" min="${s.min}" max="${s.max}" value="${s.value}" data-k="${k}" aria-label="${esc(t(k))}" ${dis}><b id="v_${id(k)}">${s.value}%</b></div>`;
+  if(s.type==="bool")return`<label class="sw"><input type="checkbox" data-k="${k}" aria-label="${esc(t(k))}" ${s.value?"checked":""} ${dis}><i></i></label>`;
+  const ch=s.choices.split("|");
+  if(k==="nema.accent")return`<div class="sw-c">${ch.map(c=>`<button data-k="${k}" data-v="${c}" class="${s.value===c?"on":""}" style="background:${ACC[c]}" title="${esc(t(c))}" aria-label="${esc(t(c))}"></button>`).join("")}</div>`;
+  return`<div class="seg">${ch.map(c=>`<button data-k="${k}" data-v="${c}" class="${s.value===c?"on":""}">${esc(t(c))}</button>`).join("")}</div>`;
+}
+function row(k){
+  const s=S[k]||{};const ok=s.supported;
+  return`<div class="row ${ok?"":"off"}" data-row="${k}"><div class="l"><b>${esc(t(k))}</b><span>${esc(t(k+"_d"))}</span>${ok?"":`<span class="na">${esc(t("na"))}${s.hint?" · "+esc(t("needs"))+": "+esc(s.hint):""}</span>`}</div>${ctl(k)}</div>`;
+}
+const card=h=>`<div class="card">${h}</div>`;
+function stat(l,v,p){return`<div class="card stat"><small>${esc(l)}</small><b><bdi dir="ltr">${esc(v)}</bdi></b>${p>=0?`<div class="bar"><i style="width:${Math.min(100,p)}%"></i></div>`:""}</div>`}
+
+function tile(k,label,on,sub){const s=S[k];const dis=!s||!s.supported||!s.writable;return`<button class="tile ${on?"on":""}" data-tog="${k}" ${dis?"disabled":""}><b>${esc(label)}</b><small>${esc(dis?t("na"):sub)}</small></button>`}
+function homePage(){
+  const i=I||{};
+  const bat=i.battery>=0?`${i.battery}%${i.charging?" · "+t("charging"):""}`:t("nobat");
+  const th=S.theme||{};
+  const ramU=i.ram_total>0&&i.ram_free>=0?(1-i.ram_free/i.ram_total)*100:-1;
+  const dU=i.disk_total>0?(1-i.disk_free/i.disk_total)*100:-1;
+  const onoff=k=>S[k]&&S[k].value?t("on"):t("off");
+  return`<div class="card hero"><div style="font-size:42px">${icon("system").replace('class="i"','class="i" style="width:48px;height:48px"')}</div><div><h1>${esc(i.host||"Nema")}</h1><p>${esc(i.os||"")}${i.desktop?" · "+esc(i.desktop):""}${i.session?" · "+esc(i.session):""}</p></div></div>
+  <h2>${t("quick")}</h2><div class="tiles">
+  ${tile("wifi",t("wifi"),S.wifi&&S.wifi.value,onoff("wifi"))}${tile("bluetooth",t("bluetooth"),S.bluetooth&&S.bluetooth.value,onoff("bluetooth"))}
+  ${tile("mute",t("mute"),S.mute&&S.mute.value,onoff("mute"))}${tile("nightlight",t("nightlight"),S.nightlight&&S.nightlight.value,onoff("nightlight"))}
+  ${tile("dnd",t("dnd"),S.dnd&&S.dnd.value,onoff("dnd"))}${tile("theme",t("theme"),th.value==="dark",th.value?t(th.value):"")}</div>
+  <h2>${t("levels")}</h2>${card(row("volume")+row("brightness"))}
+  <h2>${t("system")}</h2><div class="stats">${stat(t("battery"),bat,i.battery)}${stat(t("ram"),ramU>=0?gb(i.ram_total-i.ram_free)+" / "+gb(i.ram_total):gb(i.ram_total),ramU)}${stat(t("disk"),gb(i.disk_total-i.disk_free)+" / "+gb(i.disk_total),dU)}${stat(t("uptime"),dur(i.uptime),-1)}</div>`;
+}
+function simplePage(p){return`<h1>${t(p)}</h1>`+card(ROWS[p].map(row).join(""))}
+function networkPage(){
+  const ips=(I&&I.ips)||[];
+  return simplePage("network")+`<h2>${t("ips")}</h2>`+card(ips.length?`<table>${ips.map(x=>`<tr><td>${esc(x.if)}</td><td dir="ltr">${esc(x.ip)}</td></tr>`).join("")}</table>`:`<div class="empty">${t("none")}</div>`);
+}
+function powerPage(){
+  const i=I||{};
+  return`<h1>${t("power")}</h1><div class="stats">${stat(t("battery"),i.battery>=0?i.battery+"%"+(i.charging?" · "+t("charging"):""):t("nobat"),i.battery)}</div><h2>${t("actions")}</h2>`+
+  card(`<div class="btns"><button class="btn" data-act="lock">${t("lock")}</button><button class="btn" data-act="sleep">${t("sleep")}</button></div>`);
+}
+function systemPage(){
+  const i=I||{};const r=[["os",i.os],["kernel",i.kernel],["arch",i.arch],["host",i.host],["user",i.user],["desktop",i.desktop],["session",i.session],["cpus",i.cpus],["ram",gb(i.ram_total)],["time",i.time]];
+  const tools=i.tools||{};
+  return`<h1>${t("system")}</h1>`+card(`<table>${r.map(([k,v])=>`<tr><td>${t(k)}</td><td dir="auto">${esc(v||"–")}</td></tr>`).join("")}</table>`)+
+  `<h2>${t("tools")}</h2>`+card(`<div class="chips" dir="ltr">${Object.keys(tools).map(k=>`<span class="chip ${tools[k]?"ok":"no"}">${esc(k)}</span>`).join("")}</div>`);
+}
+function aboutPage(){
+  return`<h1>${t("about")}</h1>`+card(`<table><tr><td>Nema Settings</td><td>${t("ver")} ${esc(I?I.version:"")}</td></tr></table><div class="row"><div class="l"><span>${t("about_t")}</span></div></div><div class="btns"><button class="btn pri" data-act="quit">${t("quit")}</button></div>`);
+}
+function searchPage(){
+  const q=query.toLowerCase();const keys=Object.keys(S).filter(k=>(t(k)+" "+t(k+"_d")).toLowerCase().includes(q));
+  return`<h1>${t("results")}</h1>`+(keys.length?card(keys.map(row).join("")):card(`<div class="empty">${t("noresults")}</div>`));
+}
+function render(){
+  $("#nav").innerHTML=PAGES.map(p=>`<button data-p="${p}" class="${p===page&&!query?"on":""}">${icon(p)}<span>${t(p)}</span></button>`).join("");
+  let h;
+  if(query)h=searchPage();else if(page==="home")h=homePage();else if(page==="network")h=networkPage();else if(page==="power")h=powerPage();
+  else if(page==="system")h=systemPage();else if(page==="about")h=aboutPage();else h=simplePage(page);
+  $("#main").innerHTML=h;
+}
+async function loadState(){try{S=await api("/api/state");applyNema()}catch(e){}}
+async function loadInfo(){try{I=await api("/api/info")}catch(e){}}
+async function setK(k,v){
+  const r=await api(`/api/set?key=${encodeURIComponent(k)}&value=${encodeURIComponent(v)}`,"POST");
+  if(r.ok){S[k].value=r.value;toast(t("saved"))}else{toast(t("err")+": "+r.error,1);await loadState()}
+  applyNema();if(!drag)render();
+}
+document.addEventListener("input",e=>{
+  const el=e.target;if(el.type!=="range")return;
+  drag=true;const k=el.dataset.k;$("#v_"+id(k)).textContent=el.value+"%";
+  clearTimeout(timers[k]);timers[k]=setTimeout(async()=>{await setK(k,el.value);drag=false},220);
+});
+document.addEventListener("change",e=>{const el=e.target;if(el.type==="checkbox")setK(el.dataset.k,el.checked?1:0)});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.p){page=b.dataset.p;query="";$("#q").value="";render()}
+  else if(b.dataset.tog){const k=b.dataset.tog,s=S[k];setK(k,k==="theme"?(s.value==="dark"?"light":"dark"):(s.value?0:1))}
+  else if(b.dataset.v)setK(b.dataset.k,b.dataset.v);
+  else if(b.dataset.act==="quit"){await api("/api/quit","POST");document.body.innerHTML=`<p style="margin:40px auto;font:18px system-ui;text-align:center">${esc(t("bye"))}</p>`;try{window.close()}catch(x){}}
+  else if(b.dataset.act){const a=b.dataset.act;if(!confirm(t("confirm_"+a)))return;const r=await api("/api/action?name="+a,"POST");toast(r.ok?t("saved"):t("err")+": "+r.error,!r.ok)}
+});
+$("#q").addEventListener("input",e=>{query=e.target.value.trim();render()});
+addEventListener("pagehide",()=>{try{navigator.sendBeacon("/api/bye?t="+TOKEN)}catch(e){}});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyNema);
+(async()=>{await Promise.all([loadState(),loadInfo()]);render();
+  setInterval(async()=>{if(drag||document.activeElement===$("#q"))return;await loadState();render()},8000);
+  setInterval(async()=>{await loadInfo()},30000)})();
+</script>
+</body>
+</html>
