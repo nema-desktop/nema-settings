@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nema Settings
+Comment=Configure the Nema desktop
+Exec=nema-settings
+Icon=preferences-desktop
+Categories=Settings;DesktopSettings;GTK;
+Terminal=false
