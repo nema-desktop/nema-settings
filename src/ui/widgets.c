@@ -1,4 +1,5 @@
 #include "nema-ui.h"
+#include "nema-system.h"
 #include <math.h>
 #include <string.h>
 
@@ -46,6 +47,16 @@ const char *nema_choice_label(const char *v) {
         {"large", N_("Large")}, {"larger", N_("Larger")}, {"largest", N_("Largest")},
         {"blue", N_("Blue")}, {"teal", N_("Teal")}, {"green", N_("Green")}, {"yellow", N_("Yellow")}, {"orange", N_("Orange")},
         {"red", N_("Red")}, {"pink", N_("Pink")}, {"purple", N_("Purple")}, {"slate", N_("Slate")},
+        {"top", N_("Top")}, {"bottom", N_("Bottom")}, {"nema", N_("Nema")}, {"nord", N_("Nord")},
+        {"6", N_("Saturday")}, {"0", N_("Sunday")}, {"1", N_("Monday")},
+        {"Alt+Pointer_Button1", N_("Alt + drag")}, {"Super+Pointer_Button1", N_("Super + drag")}, {"Ctrl+Alt+Pointer_Button1", N_("Ctrl + Alt + drag")},
+        {"grp:alt_shift_toggle", N_("Alt + Shift")}, {"grp:ctrl_shift_toggle", N_("Ctrl + Shift")}, {"grp:alt_space_toggle", N_("Alt + Space")},
+        {"grp:win_space_toggle", N_("Super + Space")}, {"grp:ctrl_space_toggle", N_("Ctrl + Space")}, {"grp:caps_toggle", N_("Caps Lock")},
+        {"grp:shifts_toggle", N_("Both Shift keys")}, {"grp:alts_toggle", N_("Both Alt keys")}, {"grp:ctrls_toggle", N_("Both Ctrl keys")},
+        {"grp:ctrl_alt_toggle", N_("Ctrl + Alt")},
+        {"default", N_("Normal")}, {"caps:escape", N_("Also acts as Esc")}, {"caps:swapescape", N_("Swap with Esc")}, {"ctrl:nocaps", N_("Acts as Ctrl")},
+        {"caps:backspace", N_("Acts as Backspace")}, {"caps:super", N_("Acts as Super")}, {"caps:none", N_("Disabled")},
+        {"super+space", N_("Super + Space")}, {"ctrl+space", N_("Ctrl + Space")}, {"alt+space", N_("Alt + Space")}, {"ctrl+alt+space", N_("Ctrl + Alt + Space")},
     };
     for (guint i = 0; i < G_N_ELEMENTS(T); i++) if (!strcmp(T[i].v, v)) return _(T[i].l);
     return v;
@@ -135,7 +146,7 @@ void nema_page_header(GtkWidget *content, const char *title, const char *group, 
 
 /* ---------------- bindings ---------------- */
 
-typedef enum { W_SWITCH, W_SPIN, W_COMBO, W_FONT, W_ACCENT, W_IMAGE } WKind;
+typedef enum { W_SWITCH, W_SPIN, W_COMBO, W_FONT, W_ACCENT, W_IMAGE, W_COLOR, W_TEXT } WKind;
 typedef struct { NemaCore *core; char *id; GtkWidget *w; WKind kind; gboolean busy; GtkWidget *preview; GList *swatches; } Binding;
 static GList *g_bindings;
 
@@ -154,6 +165,12 @@ static void refresh(Binding *b) {
         }
         break;
     }
+    case W_COLOR: {
+        GdkRGBA c; const char *s = g_variant_get_string(v, NULL);
+        if (gdk_rgba_parse(&c, *s ? s : "#233448")) gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(b->w), &c);
+        break;
+    }
+    case W_TEXT: gtk_entry_set_text(GTK_ENTRY(b->w), g_variant_get_string(v, NULL)); break;
     case W_FONT: gtk_font_chooser_set_font(GTK_FONT_CHOOSER(b->w), g_variant_get_string(v, NULL)); break;
     case W_ACCENT:
         for (GList *l = b->swatches; l; l = l->next)
@@ -222,8 +239,16 @@ static void combo_cb(GtkComboBox *c, gpointer d) {
 GtkWidget *nema_bind_combo(NemaCore *core, const char *id) {
     const NemaKeyDef *k = nema_core_lookup(core, id);
     GtkWidget *w = gtk_combo_box_text_new(); char **ch = nema_core_list_choices(core, id); Binding *b;
-    for (int i = 0; ch[i]; i++)
-        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(w), ch[i], k->kind == NEMA_KIND_CHOICE ? nema_choice_label(ch[i]) : ch[i]);
+    for (int i = 0; ch[i]; i++) {
+        char *lab = NULL;
+        if (k->kind == NEMA_KIND_APP) lab = *ch[i] ? nema_app_name(ch[i]) : g_strdup(_("System default"));
+        else if (k->kind == NEMA_KIND_CHOICE && strchr(ch[i], '%')) {      /* clock / date format: show today's date in it */
+            GDateTime *now = g_date_time_new_now_local(); char *f = g_date_time_format(now, ch[i]); g_date_time_unref(now);
+            lab = f ? f : g_strdup(ch[i]);
+        }
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(w), ch[i], lab ? lab : k->kind == NEMA_KIND_CHOICE ? nema_choice_label(ch[i]) : ch[i]);
+        g_free(lab);
+    }
     g_strfreev(ch);
     b = binding_new(core, id, w, W_COMBO);
     refresh(b); g_signal_connect(w, "changed", G_CALLBACK(combo_cb), b);
@@ -294,4 +319,26 @@ GtkWidget *nema_bind_image(NemaCore *core, const char *id) {
     g_signal_connect(rm, "clicked", G_CALLBACK(remove_cb), b);
     refresh(b);
     return box;
+}
+
+static void color_cb(GtkColorButton *c, gpointer d) {
+    GdkRGBA rgba; char *s;
+    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(c), &rgba);
+    s = g_strdup_printf("#%02x%02x%02x", (int)(rgba.red * 255 + 0.5), (int)(rgba.green * 255 + 0.5), (int)(rgba.blue * 255 + 0.5));
+    commit(d, g_variant_new_take_string(s));
+}
+GtkWidget *nema_bind_color(NemaCore *core, const char *id) {
+    GtkWidget *w = gtk_color_button_new(); Binding *b = binding_new(core, id, w, W_COLOR);
+    refresh(b); g_signal_connect(w, "color-set", G_CALLBACK(color_cb), b);
+    return w;
+}
+
+static void text_cb(GtkEntry *e, gpointer d) { commit(d, g_variant_new_string(gtk_entry_get_text(e))); }
+static gboolean text_focus_out(GtkWidget *e, GdkEvent *ev, gpointer d) { text_cb(GTK_ENTRY(e), d); return FALSE; }
+GtkWidget *nema_bind_text(NemaCore *core, const char *id) {
+    GtkWidget *w = gtk_entry_new(); Binding *b = binding_new(core, id, w, W_TEXT);
+    gtk_widget_set_size_request(w, 220, -1);
+    refresh(b); g_signal_connect(w, "activate", G_CALLBACK(text_cb), b);
+    g_signal_connect(w, "focus-out-event", G_CALLBACK(text_focus_out), b);
+    return w;
 }

@@ -11,7 +11,7 @@
  *                                           ->  "changed" notification
  *
  * Depends only on GLib/GIO (+ Pango and gdk-pixbuf for validating fonts and
- * images). No GTK.
+ * images). No GTK, no desktop-environment settings system.
  */
 #ifndef NEMA_CORE_H
 #define NEMA_CORE_H
@@ -43,14 +43,20 @@ typedef enum {
     NEMA_KIND_THEME_GTK,     /* an installed GTK3 theme */
     NEMA_KIND_THEME_ICON,    /* an installed icon theme */
     NEMA_KIND_THEME_CURSOR,  /* an installed cursor theme */
-    NEMA_KIND_IMAGE          /* "" or an absolute path to a readable image */
+    NEMA_KIND_IMAGE,         /* "" or an absolute path to a readable image */
+    NEMA_KIND_COLOR,         /* "" or #rrggbb */
+    NEMA_KIND_APP,           /* "" or the desktop-file id of an app handling the mime types in `choices` ("a/b;c/d") */
+    NEMA_KIND_KBD_LAYOUTS    /* "us,ara(azerty)": up to 4 XKB layouts */
 } NemaKind;
 
-/* Where a validated value is pushed in the live session. Targets whose schema
- * or key does not exist on this system are skipped silently.
- * map: NULL = copy as is; "a=x,b=y" = translate; "@uri" = path -> file:// URI */
+/* Where a validated value is pushed in the live session: a writer (see
+ * nema-writers.c: gtk, xsettings, xrdb, icewm, wallpaper, panel, idle, gtkcss,
+ * fontconfig, xinput, mimeapps, nightlight, cli) and the key inside it.
+ * A writer that does not apply on this machine (tool missing, no X display)
+ * is skipped silently.
+ * map: NULL = pass the value as is; "a=x,b=y" = translate (no match = skip) */
 typedef struct {
-    const char *schema;
+    const char *writer;
     const char *key;
     const char *map;
 } NemaTarget;

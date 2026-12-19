@@ -10,15 +10,11 @@ GtkWidget *nema_page_appearance(NemaCore *core) {
     nema_search_begin_page("appearance");
     nema_page_header(content, _("Appearance"), "appearance", core);
 
-    g = nema_group_new(_("Background"), &list);
-    add(list, _("Wallpaper"), _("Image shown on the desktop"), nema_bind_image(core, "appearance.background.image"));
-    add(list, _("Picture mode"), NULL, nema_bind_combo(core, "appearance.background.mode"));
-    gtk_box_pack_start(GTK_BOX(content), g, FALSE, FALSE, 0);
-
     g = nema_group_new(_("Themes"), &list);
-    add(list, _("Style"), _("Light, dark, or follow the time of day"), nema_bind_combo(core, "appearance.theme.mode"));
+    add(list, _("Style"), _("Light or dark controls in GTK applications"), nema_bind_combo(core, "appearance.theme.mode"));
     add(list, _("Window theme"), _("Controls, windows and borders"), nema_bind_combo(core, "appearance.theme.gtk"));
     add(list, _("Icon theme"), NULL, nema_bind_combo(core, "appearance.theme.icons"));
+    add(list, _("Animations"), _("Smooth transitions in applications"), nema_bind_switch(core, "appearance.animations"));
     gtk_box_pack_start(GTK_BOX(content), g, FALSE, FALSE, 0);
 
     g = nema_group_new(_("Colors"), &list);
@@ -33,10 +29,6 @@ GtkWidget *nema_page_appearance(NemaCore *core) {
     add(list, _("Text scaling"), _("Makes all text larger or smaller"), nema_bind_spin(core, "appearance.font.scale", 0.05, 2));
     add(list, _("Antialiasing"), NULL, nema_bind_combo(core, "appearance.font.antialiasing"));
     add(list, _("Hinting"), NULL, nema_bind_combo(core, "appearance.font.hinting"));
-    gtk_box_pack_start(GTK_BOX(content), g, FALSE, FALSE, 0);
-
-    g = nema_group_new(_("Desktop icons"), &list);
-    add(list, _("Icon size"), NULL, nema_bind_combo(core, "appearance.desktop-icons.size"));
     gtk_box_pack_start(GTK_BOX(content), g, FALSE, FALSE, 0);
 
     g = nema_group_new(_("Mouse pointer"), &list);

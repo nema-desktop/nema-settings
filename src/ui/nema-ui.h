@@ -4,6 +4,7 @@
 #include <gtk/gtk.h>
 #include <glib/gi18n.h>
 #include "nema-core.h"
+#include "nema-system.h"
 
 /* Layout helpers (widgets.c) */
 GtkWidget *nema_page_new(GtkWidget **content);                       /* scrolled page, returns the vbox */
@@ -21,6 +22,8 @@ GtkWidget *nema_bind_combo(NemaCore *core, const char *id);
 GtkWidget *nema_bind_font(NemaCore *core, const char *id);
 GtkWidget *nema_bind_accent(NemaCore *core, const char *id);
 GtkWidget *nema_bind_image(NemaCore *core, const char *id);
+GtkWidget *nema_bind_color(NemaCore *core, const char *id);
+GtkWidget *nema_bind_text(NemaCore *core, const char *id);
 
 const char *nema_choice_label(const char *value);
 void nema_ui_toast(const char *message, gboolean is_error);

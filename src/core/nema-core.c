@@ -1,4 +1,5 @@
-#include "nema-core.h"
+#include "nema-internal.h"
+#include "nema-system.h"
 
 #include <glib/gstdio.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -9,8 +10,11 @@
 G_DEFINE_QUARK(nema-core-error-quark, nema_core_error)
 
 /* key modules (one file per settings area) */
-extern const NemaKeyDef nema_keys_appearance[];
-static const NemaKeyDef *const BUILTIN_MODULES[] = { nema_keys_appearance, NULL };
+extern const NemaKeyDef nema_keys_appearance[], nema_keys_desktop[], nema_keys_windows[], nema_keys_workspaces[],
+    nema_keys_panel[], nema_keys_keyboard[], nema_keys_mouse[], nema_keys_system[];
+static const NemaKeyDef *const BUILTIN_MODULES[] = {
+    nema_keys_appearance, nema_keys_desktop, nema_keys_windows, nema_keys_workspaces,
+    nema_keys_panel, nema_keys_keyboard, nema_keys_mouse, nema_keys_system, NULL };
 
 typedef struct { guint id; NemaChangedFn fn; gpointer data; } Listener;
 typedef struct { gint64 t; GPtrArray *names; } ScanCache;
@@ -25,6 +29,7 @@ struct _NemaCore {
     GFileMonitor *mon;
     guint reload_src;
     guint last_applied;
+    GHashTable *dirty;  /* slow side effects queued by writers */
     ScanCache scan[3];
 };
 
@@ -182,6 +187,11 @@ char **nema_core_list_choices(NemaCore *core, const char *id) {
         gboolean has_def = FALSE;
         for (guint i = 0; i < l->len; i++) { g_ptr_array_add(out, g_strdup(l->pdata[i])); if (!strcmp(l->pdata[i], d->def)) has_def = TRUE; }
         if (!has_def) g_ptr_array_insert(out, 0, g_strdup(d->def));
+    } else if (d->kind == NEMA_KIND_APP) {
+        GPtrArray *l = nema_apps_for_mime(d->choices);
+        g_ptr_array_add(out, g_strdup(""));
+        for (guint i = 0; i < l->len; i++) g_ptr_array_add(out, g_strdup(((NemaApp *)l->pdata[i])->id));
+        g_ptr_array_unref(l);
     }
     g_ptr_array_add(out, NULL);
     return (char **)g_ptr_array_free(out, FALSE);
@@ -243,6 +253,20 @@ static gboolean validate(NemaCore *core, const NemaKeyDef *d, GVariant *v, gbool
             if (!g_file_test(s, G_FILE_TEST_IS_REGULAR)) return fail(err, NEMA_CORE_ERROR_INVALID, "'%s' is not a readable file", s);
             if (!gdk_pixbuf_get_file_info(s, NULL, NULL)) return fail(err, NEMA_CORE_ERROR_INVALID, "'%s' is not a supported image", s);
             return TRUE;
+        case NEMA_KIND_COLOR:
+            if (!*s) return TRUE;
+            if (strlen(s) != 7 || s[0] != '#') return fail(err, NEMA_CORE_ERROR_INVALID, "'%s' is not a color (expected #rrggbb)", s);
+            for (int i = 1; i < 7; i++) if (!g_ascii_isxdigit(s[i])) return fail(err, NEMA_CORE_ERROR_INVALID, "'%s' is not a color (expected #rrggbb)", s);
+            return TRUE;
+        case NEMA_KIND_APP: {
+            if (!*s || !fs) return TRUE;
+            GPtrArray *l = nema_apps_for_mime(d->choices);
+            for (guint i = 0; i < l->len; i++) if (!strcmp(((NemaApp *)l->pdata[i])->id, s)) { g_ptr_array_unref(l); return TRUE; }
+            g_ptr_array_unref(l);
+            return fail(err, NEMA_CORE_ERROR_CHOICE, "'%s' is not an installed application for this task", s);
+        }
+        case NEMA_KIND_KBD_LAYOUTS:
+            return nema_kbd_valid_layouts(s, fs, err) ? TRUE : FALSE;
         default:
             return TRUE;
         }
@@ -329,57 +353,24 @@ static char *map_lookup(const char *map, const char *v) {
     return r;
 }
 
-static GVariant *convert_for(GVariant *v, const GVariantType *kt, const char *map) {
-    if (g_variant_type_equal(kt, G_VARIANT_TYPE_STRING)) {
-        const char *s;
-        if (!g_variant_is_of_type(v, G_VARIANT_TYPE_STRING)) return NULL;
-        s = g_variant_get_string(v, NULL);
-        if (map && !strcmp(map, "@uri")) {
-            char *u; if (!*s) return g_variant_new_string("");
-            u = g_filename_to_uri(s, NULL, NULL);
-            return u ? g_variant_new_take_string(u) : NULL;
-        }
-        if (map) { char *m = map_lookup(map, s); return m ? g_variant_new_take_string(m) : NULL; }
-        return g_variant_new_string(s);
-    }
-    if (g_variant_type_equal(kt, G_VARIANT_TYPE_BOOLEAN)) return g_variant_is_of_type(v, G_VARIANT_TYPE_BOOLEAN) ? g_variant_new_boolean(g_variant_get_boolean(v)) : NULL;
-    if (g_variant_type_equal(kt, G_VARIANT_TYPE_INT32) && g_variant_is_of_type(v, G_VARIANT_TYPE_INT32)) return g_variant_new_int32(g_variant_get_int32(v));
-    if (g_variant_type_equal(kt, G_VARIANT_TYPE_UINT32) && g_variant_is_of_type(v, G_VARIANT_TYPE_INT32) && g_variant_get_int32(v) >= 0) return g_variant_new_uint32((guint32)g_variant_get_int32(v));
-    if (g_variant_type_equal(kt, G_VARIANT_TYPE_DOUBLE)) {
-        if (g_variant_is_of_type(v, G_VARIANT_TYPE_DOUBLE)) return g_variant_new_double(g_variant_get_double(v));
-        if (g_variant_is_of_type(v, G_VARIANT_TYPE_INT32)) return g_variant_new_double(g_variant_get_int32(v));
-    }
-    return NULL;
-}
+void nema_core_mark_dirty(NemaCore *core, const char *what) { g_hash_table_add(core->dirty, g_strdup(what)); }
 
-static gboolean apply_target(const NemaTarget *t, GVariant *v) {
-    GSettingsSchemaSource *src = g_settings_schema_source_get_default();
-    GSettingsSchema *sc; GSettingsSchemaKey *sk; GVariant *conv; GSettings *gs; gboolean ok = FALSE;
-    if (!src) return FALSE;
-    sc = g_settings_schema_source_lookup(src, t->schema, TRUE);
-    if (!sc) return FALSE;
-    if (!g_settings_schema_has_key(sc, t->key)) { g_settings_schema_unref(sc); return FALSE; }
-    sk = g_settings_schema_get_key(sc, t->key);
-    conv = convert_for(v, g_settings_schema_key_get_value_type(sk), t->map);
-    if (conv) {
-        g_variant_ref_sink(conv);
-        if (g_settings_schema_key_range_check(sk, conv)) {
-            gs = g_settings_new_full(sc, NULL, NULL);
-            if (g_settings_is_writable(gs, t->key)) ok = g_settings_set_value(gs, t->key, conv);
-            g_object_unref(gs);
-        } else g_debug("nema: %s.%s rejects value", t->schema, t->key);
-        g_variant_unref(conv);
+/* run every writer of the key; slow side effects are flushed by finish() */
+static guint apply_key(NemaCore *core, const NemaKeyDef *d, GVariant *v) {
+    char *text = variant_text(v); guint n = 0;
+    if (d->targets) for (const NemaTarget *t = d->targets; t->writer; t++) {
+        char *mapped = t->map ? map_lookup(t->map, text) : NULL;
+        if (t->map && !mapped) continue;
+        if (nema_writer_apply(core, t->writer, t->key, mapped ? mapped : text)) n++;
+        g_free(mapped);
     }
-    g_settings_schema_key_unref(sk);
-    g_settings_schema_unref(sc);
-    return ok;
-}
-
-static guint apply_key(const NemaKeyDef *d, GVariant *v) {
-    guint n = 0;
-    if (d->targets) for (const NemaTarget *t = d->targets; t->schema; t++) if (apply_target(t, v)) n++;
-    g_settings_sync();
+    g_free(text);
     return n;
+}
+
+static void finish(NemaCore *core, gboolean allow_restart) {
+    nema_writers_flush(core, core->dirty, allow_restart);
+    g_hash_table_remove_all(core->dirty);
 }
 
 guint nema_core_apply_all(NemaCore *core, gboolean include_defaults) {
@@ -389,9 +380,10 @@ guint nema_core_apply_all(NemaCore *core, gboolean include_defaults) {
         GVariant *v;
         if (!include_defaults && nema_core_is_default(core, d->id)) continue;
         v = nema_core_get(core, d->id);
-        total += apply_key(d, v);
+        total += apply_key(core, d, v);
         g_variant_unref(v);
     }
+    finish(core, FALSE);       /* at login the window manager is already running with these values */
     return total;
 }
 
@@ -449,7 +441,7 @@ gboolean nema_core_set(NemaCore *core, const char *id, GVariant *value, GError *
         goto out;
     }
     g_free(g); g_free(k); g_free(prev);
-    core->last_applied = apply_key(d, value);
+    core->last_applied = apply_key(core, d, value); finish(core, TRUE);
     emit(core, id, value);
     ok = TRUE;
 out:
@@ -478,7 +470,7 @@ gboolean nema_core_reset(NemaCore *core, const char *id, GError **error) {
     if (!save(core, error)) { g_key_file_set_value(core->kf, g, k, prev); g_free(g); g_free(k); g_free(prev); return FALSE; }
     g_free(g); g_free(k); g_free(prev);
     dv = parse_text(d, d->def, NULL);
-    core->last_applied = apply_key(d, dv);
+    core->last_applied = apply_key(core, d, dv); finish(core, TRUE);
     emit(core, id, dv);
     g_variant_unref(dv);
     return TRUE;
@@ -529,7 +521,7 @@ static gboolean reload_cb(gpointer data) {
         a = g_key_file_get_value(old, g, k, NULL); b = g_key_file_get_value(nk, g, k, NULL);
         if (g_strcmp0(a, b)) {
             GVariant *v = nema_core_get(core, d->id);
-            core->last_applied = apply_key(d, v);
+            core->last_applied = apply_key(core, d, v); finish(core, TRUE);
             emit(core, d->id, v);
             g_variant_unref(v);
         }
@@ -567,6 +559,7 @@ NemaCore *nema_core_new(const char *config_path) {
     c->kf = g_key_file_new();
     c->defs = g_hash_table_new(g_str_hash, g_str_equal);
     c->order = g_ptr_array_new();
+    c->dirty = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     for (const NemaKeyDef *const *m = BUILTIN_MODULES; *m; m++) nema_core_register_keys(c, *m);
     g_key_file_load_from_file(c->kf, c->path, G_KEY_FILE_NONE, NULL);
     sanitize(c, c->kf);
@@ -579,6 +572,6 @@ void nema_core_free(NemaCore *c) {
     if (c->mon) g_object_unref(c->mon);
     g_list_free_full(c->listeners, g_free);
     for (int i = 0; i < 3; i++) if (c->scan[i].names) g_ptr_array_unref(c->scan[i].names);
-    g_key_file_free(c->kf); g_hash_table_destroy(c->defs); g_ptr_array_free(c->order, TRUE);
+    g_key_file_free(c->kf); g_hash_table_destroy(c->defs); g_hash_table_destroy(c->dirty); g_ptr_array_free(c->order, TRUE);
     g_free(c->path); g_free(c);
 }

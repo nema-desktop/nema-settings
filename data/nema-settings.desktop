@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Nema Settings
+Name[ar]=إعدادات نعمة
 Comment=Configure the Nema desktop
+Comment[ar]=ضبط بيئة نعمة
 Exec=nema-settings
-Icon=preferences-desktop
+Icon=preferences-system
 Categories=Settings;DesktopSettings;GTK;
+Keywords=theme;wallpaper;keyboard;mouse;panel;windows;
 Terminal=false
+StartupNotify=true

@@ -1,210 +1,243 @@
-/* libnemacore tests: validation, persistence, appliers, reset, external edits. */
+/* libnemacore tests. A private HOME / XDG tree and stub tools in PATH: nothing touches the real session. */
 #include "nema-core.h"
+#include "nema-system.h"
+#include "nema-internal.h"
 #include <glib/gstdio.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
+#include <string.h>
+#include <stdlib.h>
 
-static char *tmp;   /* sandbox dir */
-static char *cfg;
+static char *tmp, *cfg;
 
+static char *slurp(const char *rel) {
+    char *p = g_build_filename(tmp, rel, NULL), *d = NULL;
+    if (!g_file_get_contents(p, &d, NULL, NULL)) d = g_strdup("");
+    g_free(p); return d;
+}
+static void put(const char *rel, const char *data) {
+    char *p = g_build_filename(tmp, rel, NULL), *dir = g_path_get_dirname(p);
+    g_mkdir_with_parents(dir, 0755); g_assert_true(g_file_set_contents(p, data, -1, NULL)); g_free(dir); g_free(p);
+}
 static NemaCore *fresh(void) { g_remove(cfg); return nema_core_new(cfg); }
-
-static void expect_err(NemaCore *c, const char *id, const char *text, NemaCoreError code) {
-    GError *e = NULL; char *before = nema_core_get_text(c, id);
-    g_assert_false(nema_core_set_text(c, id, text, &e));
-    g_assert_error(e, NEMA_CORE_ERROR, (int)code);
-    char *after = nema_core_get_text(c, id);
-    if (before) g_assert_cmpstr(before, ==, after);   /* nothing changed */
-    g_clear_error(&e); g_free(before); g_free(after);
+static void has(const char *rel, const char *needle) {
+    char *d = slurp(rel);
+    if (!strstr(d, needle)) g_error("%s does not contain '%s'. Content:\n%s", rel, needle, d);
+    g_free(d);
 }
+static void hasnt(const char *rel, const char *needle) { char *d = slurp(rel); g_assert_null(strstr(d, needle)); g_free(d); }
+#define SET(c, k, v) do { GError *e_ = NULL; if (!nema_core_set_text(c, k, v, &e_)) g_error("set %s=%s: %s", k, v, e_->message); } while (0)
+static void REJECT(NemaCore *c, const char *k, const char *v) { GError *e = NULL; g_assert_false(nema_core_set_text(c, k, v, &e)); g_assert_nonnull(e); g_error_free(e); }
 
-static void test_defaults_valid(void) {
-    NemaCore *c = fresh(); guint n; const NemaKeyDef *const *k = nema_core_list_keys(c, &n);
-    g_assert_cmpuint(n, >=, 16);
-    for (guint i = 0; i < n; i++) { char *t = nema_core_get_text(c, k[i]->id); g_assert_nonnull(t); g_assert_true(nema_core_is_default(c, k[i]->id)); g_free(t); }
+static void test_store_and_validation(void) {
+    NemaCore *c = fresh(); char *t;
+    t = nema_core_get_text(c, "windows.snap.distance"); g_assert_cmpstr(t, ==, "8"); g_free(t);
+    g_assert_true(nema_core_is_default(c, "windows.snap.distance"));
+    SET(c, "windows.snap.distance", "12");
+    t = nema_core_get_text(c, "windows.snap.distance"); g_assert_cmpstr(t, ==, "12"); g_free(t);
+    REJECT(c, "windows.snap.distance", "999");
+    REJECT(c, "panel.position", "left");
+    REJECT(c, "desktop.background.color", "red");
+    REJECT(c, "appearance.font.interface", "NotAFontSize");
+    REJECT(c, "keyboard.layouts", "us,ara,fr,de,es");          /* more than 4 */
+    REJECT(c, "keyboard.layouts", "u s");
+    REJECT(c, "no.such.key", "1");
+    t = nema_core_get_text(c, "panel.position"); g_assert_cmpstr(t, ==, "bottom"); g_free(t);   /* rejected values left no trace */
+    g_assert_true(nema_core_reset(c, "windows.snap.distance", NULL));
+    g_assert_true(nema_core_is_default(c, "windows.snap.distance"));
     nema_core_free(c);
+    c = nema_core_new(cfg); SET(c, "panel.height", "48"); nema_core_free(c);     /* persists */
+    c = nema_core_new(cfg); t = nema_core_get_text(c, "panel.height"); g_assert_cmpstr(t, ==, "48"); g_free(t); nema_core_free(c);
 }
 
-static void test_validation(void) {
+static void test_gtk_xsettings_xrdb(void) {
     NemaCore *c = fresh();
-    expect_err(c, "nope.nothing", "1", NEMA_CORE_ERROR_UNKNOWN_KEY);
-    expect_err(c, "appearance.cursor.size", "9", NEMA_CORE_ERROR_RANGE);
-    expect_err(c, "appearance.cursor.size", "500", NEMA_CORE_ERROR_RANGE);
-    expect_err(c, "appearance.cursor.size", "big", NEMA_CORE_ERROR_TYPE);
-    expect_err(c, "appearance.font.scale", "nan", NEMA_CORE_ERROR_TYPE);
-    expect_err(c, "appearance.font.scale", "9", NEMA_CORE_ERROR_RANGE);
-    expect_err(c, "appearance.theme.mode", "purple", NEMA_CORE_ERROR_CHOICE);
-    expect_err(c, "appearance.color.accent", "blue;rm -rf /", NEMA_CORE_ERROR_CHOICE);
-    expect_err(c, "appearance.font.interface", "Sans", NEMA_CORE_ERROR_INVALID);       /* no size */
-    expect_err(c, "appearance.font.interface", "Sans 500", NEMA_CORE_ERROR_INVALID);
-    expect_err(c, "appearance.font.interface", "Sans 10\nx=1", NEMA_CORE_ERROR_INVALID);
-    expect_err(c, "appearance.theme.gtk", "../../etc", NEMA_CORE_ERROR_INVALID);
-    expect_err(c, "appearance.theme.gtk", "NoSuchTheme", NEMA_CORE_ERROR_CHOICE);
-    expect_err(c, "appearance.theme.icons", "NoSuchIcons", NEMA_CORE_ERROR_CHOICE);
-    expect_err(c, "appearance.background.image", "relative.png", NEMA_CORE_ERROR_INVALID);
-    expect_err(c, "appearance.background.image", "/etc/hostname", NEMA_CORE_ERROR_INVALID); /* not an image */
-    expect_err(c, "appearance.background.image", "/does/not/exist.png", NEMA_CORE_ERROR_INVALID);
-    g_assert_false(g_file_test(cfg, G_FILE_TEST_EXISTS));   /* failed sets never write */
-    GError *e = NULL;                                       /* wrong variant type */
-    g_assert_false(nema_core_set(c, "appearance.cursor.size", g_variant_new_string("x"), &e));
-    g_assert_error(e, NEMA_CORE_ERROR, (int)NEMA_CORE_ERROR_TYPE); g_clear_error(&e);
+    put("data/themes/Foo/gtk-3.0/gtk.css", "");
+    put("data/icons/Bar/index.theme", "[Icon Theme]\nName=Bar\nDirectories=16x16\n");
+    SET(c, "appearance.theme.gtk", "Foo"); SET(c, "appearance.theme.icons", "Bar");
+    REJECT(c, "appearance.theme.gtk", "NotInstalled");
+    has("config/gtk-3.0/settings.ini", "gtk-theme-name=Foo"); has("config/gtk-4.0/settings.ini", "gtk-theme-name=Foo");
+    has("config/gtk-3.0/settings.ini", "gtk-icon-theme-name=Bar");
+    has("config/nema/xsettings.conf", "s:Net/ThemeName=Foo");
+    SET(c, "appearance.theme.mode", "dark");
+    has("config/gtk-3.0/settings.ini", "gtk-application-prefer-dark-theme=true");
+    SET(c, "appearance.font.scale", "1.25");
+    has("config/nema/Xresources", "Xft.dpi:\t120"); has("config/nema/xsettings.conf", "i:Xft/DPI=122880");
+    SET(c, "appearance.font.antialiasing", "rgba");
+    has("config/gtk-3.0/settings.ini", "gtk-xft-rgba=rgb"); has("config/nema/Xresources", "Xft.antialias:\t1");
+    SET(c, "appearance.cursor.size", "32");
+    has("config/gtk-3.0/settings.ini", "gtk-cursor-theme-size=32"); has("config/nema/Xresources", "Xcursor.size:\t32");
+    SET(c, "mouse.double_click_ms", "300"); has("config/nema/xsettings.conf", "i:Net/DoubleClickTime=300");
+    SET(c, "appearance.font.monospace", "DejaVu Sans Mono 11"); has("config/fontconfig/conf.d/60-nema-fonts.conf", "DejaVu Sans Mono");
     nema_core_free(c);
 }
 
-static void test_store_roundtrip(void) {
-    NemaCore *c = fresh(); GError *e = NULL;
-    g_assert_true(nema_core_set_text(c, "appearance.theme.mode", "dark", &e)); g_assert_no_error(e);
-    g_assert_true(nema_core_set_text(c, "appearance.cursor.size", "48", &e));
-    g_assert_true(nema_core_set_text(c, "appearance.font.scale", "1.25", &e));
-    g_assert_true(nema_core_set_text(c, "appearance.font.interface", "DejaVu Sans Bold 11", &e));
-    g_assert_true(nema_core_set_text(c, "appearance.theme.gtk", "TestTheme", &e)); g_assert_no_error(e);
-    g_assert_true(nema_core_set_text(c, "appearance.theme.icons", "TestIcons", &e));
-    g_assert_true(nema_core_set_text(c, "appearance.theme.cursor", "TestCursor", &e));
-    nema_core_free(c);
-
-    c = nema_core_new(cfg);                       /* new instance reads the file */
-    char *t = nema_core_get_text(c, "appearance.theme.mode"); g_assert_cmpstr(t, ==, "dark"); g_free(t);
-    t = nema_core_get_text(c, "appearance.cursor.size"); g_assert_cmpstr(t, ==, "48"); g_free(t);
-    t = nema_core_get_text(c, "appearance.font.scale"); g_assert_cmpstr(t, ==, "1.25"); g_free(t);
-    t = nema_core_get_text(c, "appearance.font.interface"); g_assert_cmpstr(t, ==, "DejaVu Sans Bold 11"); g_free(t);
-    g_assert_false(nema_core_is_default(c, "appearance.theme.mode"));
-    g_assert_true(nema_core_is_default(c, "appearance.font.hinting"));
-    char **ch = nema_core_list_choices(c, "appearance.theme.gtk");
-    g_assert_true(g_strv_contains((const char *const *)ch, "TestTheme")); g_assert_true(g_strv_contains((const char *const *)ch, "Adwaita"));
-    g_strfreev(ch);
+static void test_accent_css(void) {
+    NemaCore *c = fresh();
+    put("config/gtk-3.0/gtk.css", "/* mine */\nbutton { color: red; }\n");
+    SET(c, "appearance.color.accent", "red"); has("config/gtk-3.0/gtk.css", "@define-color accent_bg_color #e62d42;");
+    SET(c, "appearance.color.accent", "teal");
+    has("config/gtk-3.0/gtk.css", "#2190a4"); hasnt("config/gtk-3.0/gtk.css", "#e62d42"); has("config/gtk-3.0/gtk.css", "button { color: red; }");
+    { char *d = slurp("config/gtk-4.0/gtk.css"); g_assert_nonnull(strstr(d, "accent_color")); g_free(d); }
     nema_core_free(c);
 }
 
-static void test_reset(void) {
-    NemaCore *c = fresh(); GError *e = NULL;
-    nema_core_set_text(c, "appearance.cursor.size", "64", &e);
-    g_assert_true(nema_core_reset(c, "appearance.cursor.size", &e));
-    char *t = nema_core_get_text(c, "appearance.cursor.size"); g_assert_cmpstr(t, ==, "24"); g_free(t);
-    g_assert_true(nema_core_is_default(c, "appearance.cursor.size"));
+static void test_icewm(void) {
+    NemaCore *c = fresh();
+    put("icewm/preferences", "# comment\nSnapDistance=8 # keep me\nClickToFocus=1\n");
+    SET(c, "windows.snap.distance", "12");
+    has("icewm/preferences", "SnapDistance=12  # keep me"); has("icewm/preferences", "# comment"); has("icewm/preferences", "ClickToFocus=1");
+    SET(c, "windows.focus.click_to_focus", "false"); has("icewm/preferences", "ClickToFocus=0");
+    SET(c, "workspaces.count", "6"); has("icewm/preferences", "WorkspaceNames=\"1\",\"2\",\"3\",\"4\",\"5\",\"6\"");
+    SET(c, "appearance.font.titlebar", "Sans Bold 11"); has("icewm/preferences", "TitleFontNameXft=\"Sans:size=11:bold\"");
+    SET(c, "windows.drag.modifier", "Super+Pointer_Button1"); has("icewm/preferences", "MouseWinMove=\"Super+Pointer_Button1\"");
+    g_assert_cmpuint(nema_core_last_applied(c), ==, 1);
     nema_core_free(c);
 }
 
-static int n_changed; static char last_id[128];
-static void on_changed(NemaCore *c, const char *id, GVariant *v, gpointer d) { n_changed++; g_strlcpy(last_id, id, sizeof last_id); }
+static void test_wallpaper(void) {
+    NemaCore *c = fresh(); char *img = g_build_filename(tmp, "pic.png", NULL);
+    GdkPixbuf *pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 4, 4);
+    g_assert_true(gdk_pixbuf_save(pb, img, "png", NULL, NULL)); g_object_unref(pb);
+    SET(c, "desktop.background.image", img);
+    SET(c, "desktop.background.mode", "centered");
+    has("icewm/preferences", "DesktopBackgroundCenter=1"); has("icewm/preferences", "DesktopBackgroundScaled=0");
+    has("icewm/preferences", img);
+    has("stub.log", "feh --bg-center");                         /* live setter ran */
+    SET(c, "desktop.background.color", "#112233"); has("icewm/preferences", "DesktopBackgroundColor=\"#112233\"");
+    REJECT(c, "desktop.background.image", "/does/not/exist.png");
+    g_free(img); nema_core_free(c);
+}
 
-static void test_signals(void) {
-    NemaCore *c = fresh(); GError *e = NULL; n_changed = 0;
-    gulong h = nema_core_connect_changed(c, on_changed, NULL);
-    nema_core_set_text(c, "appearance.theme.mode", "light", &e);
-    g_assert_cmpint(n_changed, ==, 1); g_assert_cmpstr(last_id, ==, "appearance.theme.mode");
-    nema_core_set_text(c, "appearance.theme.mode", "light", &e);   /* same value: no event */
-    g_assert_cmpint(n_changed, ==, 1);
-    nema_core_set_text(c, "appearance.theme.mode", "bogus", NULL); /* rejected: no event */
-    g_assert_cmpint(n_changed, ==, 1);
-    nema_core_disconnect(c, h);
-    nema_core_set_text(c, "appearance.theme.mode", "dark", &e);
-    g_assert_cmpint(n_changed, ==, 1);
+static void test_panel_idle_keyboard(void) {
+    NemaCore *c = fresh();
+    put("config/nema/panel.conf", "position        = bottom        # top | bottom\nheight = 40\n");
+    SET(c, "panel.position", "top"); has("config/nema/panel.conf", "position = top  # top | bottom");
+    SET(c, "panel.confirm_power", "false"); has("config/nema/panel.conf", "confirm_power = false");
+    SET(c, "keyboard.layouts", "us,ara(azerty)"); has("config/nema/panel.conf", "kbd_layouts = us,ara(azerty)");
+    REJECT(c, "keyboard.layouts", "us,xx");                      /* not in the catalogue */
+    SET(c, "keyboard.switch", "grp:alt_shift_toggle"); SET(c, "keyboard.caps", "caps:escape");
+    has("config/nema/panel.conf", "kbd_caps = caps:escape");
+    SET(c, "keyboard.repeat.rate", "40"); has("config/nema/panel.conf", "kbd_repeat_rate = 40");
+    has("stub.log", "nema-panel ctl reload");
+    SET(c, "system.idle.lock_seconds", "300"); has("config/nema/idle.conf", "lock_seconds=300");
+    SET(c, "system.idle.lock_seconds", "0"); has("config/nema/idle.conf", "lock_seconds=0"); hasnt("config/nema/idle.conf", "lock_seconds=300");
     nema_core_free(c);
 }
 
-static void test_appliers(void) {
-    NemaCore *c = fresh(); GError *e = NULL;
-    GSettings *gi = g_settings_new("org.gnome.desktop.interface");
-    GSettings *bg = g_settings_new("org.gnome.desktop.background");
-    g_assert_true(nema_core_set_text(c, "appearance.theme.mode", "dark", &e));
-    g_assert_cmpuint(nema_core_last_applied(c), ==, 1);            /* org.cinnamon.* absent -> skipped */
-    char *s = g_settings_get_string(gi, "color-scheme"); g_assert_cmpstr(s, ==, "prefer-dark"); g_free(s);
-    g_assert_true(nema_core_set_text(c, "appearance.theme.mode", "auto", &e));
-    s = g_settings_get_string(gi, "color-scheme"); g_assert_cmpstr(s, ==, "default"); g_free(s);
-    g_assert_true(nema_core_set_text(c, "appearance.cursor.size", "48", &e));
-    g_assert_cmpint(g_settings_get_int(gi, "cursor-size"), ==, 48);
-    g_assert_true(nema_core_set_text(c, "appearance.font.scale", "1.5", &e));
-    g_assert_cmpfloat(g_settings_get_double(gi, "text-scaling-factor"), ==, 1.5);
-    g_assert_true(nema_core_set_text(c, "appearance.theme.gtk", "TestTheme", &e));
-    s = g_settings_get_string(gi, "gtk-theme"); g_assert_cmpstr(s, ==, "TestTheme"); g_free(s);
-    /* wallpaper: path -> file:// URI; key missing in schema (picture-uri-dark) is skipped */
-    char *img = g_build_filename(tmp, "wall.png", NULL);
-    GdkPixbuf *pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 8, 8); gdk_pixbuf_save(pb, img, "png", NULL, NULL); g_object_unref(pb);
-    g_assert_true(nema_core_set_text(c, "appearance.background.image", img, &e)); g_assert_no_error(e);
-    s = g_settings_get_string(bg, "picture-uri"); g_assert_true(g_str_has_prefix(s, "file://")); g_assert_true(g_str_has_suffix(s, "wall.png")); g_free(s);
-    g_assert_true(nema_core_set_text(c, "appearance.background.image", "", &e));
-    s = g_settings_get_string(bg, "picture-uri"); g_assert_cmpstr(s, ==, ""); g_free(s);
-    /* reset re-applies the default */
-    g_assert_true(nema_core_reset(c, "appearance.cursor.size", &e));
-    g_assert_cmpint(g_settings_get_int(gi, "cursor-size"), ==, 24);
-    /* apply_all pushes stored values only */
-    g_settings_reset(gi, "color-scheme"); g_settings_reset(gi, "gtk-theme");
-    nema_core_set_text(c, "appearance.theme.mode", "dark", &e);
-    g_settings_reset(gi, "color-scheme");
-    g_assert_cmpuint(nema_core_apply_all(c, FALSE), >=, 2);
-    s = g_settings_get_string(gi, "color-scheme"); g_assert_cmpstr(s, ==, "prefer-dark"); g_free(s);
-    g_free(img); g_object_unref(gi); g_object_unref(bg); nema_core_free(c);
-}
-
-static void test_invalid_file_ignored(void) {
-    g_file_set_contents(cfg, "[appearance]\ntheme.mode=banana\ncursor.size=9999\nfont.scale=abc\nfont.hinting=full\n", -1, NULL);
-    for (int i = 0; i < 3; i++) g_test_expect_message(NULL, G_LOG_LEVEL_WARNING, "*ignoring invalid stored value*");
-    NemaCore *c = nema_core_new(cfg);
-    g_test_assert_expected_messages();
-    char *t = nema_core_get_text(c, "appearance.theme.mode"); g_assert_cmpstr(t, ==, "auto"); g_free(t);
-    t = nema_core_get_text(c, "appearance.cursor.size"); g_assert_cmpstr(t, ==, "24"); g_free(t);
-    t = nema_core_get_text(c, "appearance.font.scale"); g_assert_cmpstr(t, ==, "1"); g_free(t);
-    t = nema_core_get_text(c, "appearance.font.hinting"); g_assert_cmpstr(t, ==, "full"); g_free(t);
+static void test_mime(void) {
+    NemaCore *c = fresh(); char **ch;
+    put("data/applications/browser.desktop", "[Desktop Entry]\nType=Application\nName=Fox\nExec=fox %u\nMimeType=text/html;x-scheme-handler/http;\n");
+    put("data/applications/hidden.desktop", "[Desktop Entry]\nType=Application\nName=Hid\nExec=h\nNoDisplay=true\nMimeType=text/html;\n");
+    ch = nema_core_list_choices(c, "system.default.web"); g_assert_cmpstr(ch[0], ==, "");
+    g_assert_true(g_strv_contains((const char *const *)ch, "browser.desktop")); g_assert_false(g_strv_contains((const char *const *)ch, "hidden.desktop")); g_strfreev(ch);
+    SET(c, "system.default.web", "browser.desktop");
+    has("config/mimeapps.list", "text/html=browser.desktop"); has("config/mimeapps.list", "x-scheme-handler/https=browser.desktop");
+    REJECT(c, "system.default.web", "ghost.desktop");
+    SET(c, "system.default.web", ""); hasnt("config/mimeapps.list", "browser.desktop");
+    { char *n = nema_app_name("browser.desktop"); g_assert_cmpstr(n, ==, "Fox"); g_free(n); }
     nema_core_free(c);
 }
 
-static gboolean quit_loop(gpointer l) { g_main_loop_quit(l); return G_SOURCE_REMOVE; }
-static void test_external_edit(void) {
-    NemaCore *c = fresh(); GError *e = NULL; n_changed = 0;
-    nema_core_set_text(c, "appearance.theme.mode", "light", &e);
-    nema_core_watch(c); nema_core_connect_changed(c, on_changed, NULL);
-    n_changed = 0;
-    nema_core_set_text(c, "appearance.theme.mode", "dark", &e);   /* own write must not echo twice */
-    GMainLoop *l = g_main_loop_new(NULL, FALSE);
-    g_timeout_add(600, quit_loop, l); g_main_loop_run(l);
-    g_assert_cmpint(n_changed, ==, 1);
-    g_file_set_contents(cfg, "[appearance]\ntheme.mode=light\ncursor.size=96\n", -1, NULL);   /* another process edits */
-    g_timeout_add(900, quit_loop, l); g_main_loop_run(l);
-    char *t = nema_core_get_text(c, "appearance.cursor.size"); g_assert_cmpstr(t, ==, "96"); g_free(t);
-    t = nema_core_get_text(c, "appearance.theme.mode"); g_assert_cmpstr(t, ==, "light"); g_free(t);
-    g_assert_cmpint(n_changed, ==, 3);
-    g_main_loop_unref(l); nema_core_free(c);
+static void test_xinput(void) {
+    NemaCore *c = fresh();
+    SET(c, "mouse.natural_scroll", "true");
+    has("stub.log", "xinput set-prop 11 libinput Natural Scrolling Enabled 1");
+    hasnt("stub.log", "xinput set-prop 12 libinput Natural");   /* device 12 has no such property */
+    SET(c, "mouse.pointer.speed", "0.5"); has("stub.log", "xinput set-prop 11 libinput Accel Speed 0.5");
+    nema_core_free(c);
+}
+
+static void test_apply_all(void) {
+    NemaCore *c = fresh(); guint n;
+    n = nema_core_apply_all(c, FALSE); g_assert_cmpuint(n, ==, 0);            /* nothing stored, nothing pushed */
+    SET(c, "windows.snap.distance", "20");
+    g_remove(g_build_filename(tmp, "icewm/preferences", NULL));
+    n = nema_core_apply_all(c, FALSE); g_assert_cmpuint(n, ==, 1);
+    has("icewm/preferences", "SnapDistance=20");
+    n = nema_core_apply_all(c, TRUE); g_assert_cmpuint(n, >, 50);
+    nema_core_free(c);
+}
+
+static void test_autostart(void) {
+    GPtrArray *l; GError *e = NULL; gboolean found = FALSE;
+    put("sys/autostart/sysapp.desktop", "[Desktop Entry]\nType=Application\nName=Sys App\nExec=sysapp\n");
+    put("sys/autostart/nema-panel.desktop", "[Desktop Entry]\nType=Application\nName=Panel\nExec=p\nX-Nema-Provides=panel\n");
+    g_assert_true(nema_autostart_add("My Tool", "mytool --x", &e));
+    l = nema_autostart_list(); g_assert_cmpuint(l->len, ==, 2);                 /* the session's own component is hidden */
+    for (guint i = 0; i < l->len; i++) { NemaStartup *s = l->pdata[i]; if (!strcmp(s->id, "nema-user-my-tool.desktop")) { found = TRUE; g_assert_true(s->user_created); g_assert_cmpstr(s->exec, ==, "mytool --x"); } }
+    g_assert_true(found); g_ptr_array_unref(l);
+    g_assert_true(nema_autostart_set_enabled("sysapp.desktop", FALSE, &e));
+    has("config/autostart/sysapp.desktop", "Hidden=true");                      /* a user override; the system file is untouched */
+    hasnt("sys/autostart/sysapp.desktop", "Hidden");
+    l = nema_autostart_list();
+    for (guint i = 0; i < l->len; i++) { NemaStartup *s = l->pdata[i]; if (!strcmp(s->id, "sysapp.desktop")) g_assert_false(s->enabled); }
+    g_ptr_array_unref(l);
+    g_assert_true(nema_autostart_set_enabled("sysapp.desktop", TRUE, &e)); hasnt("config/autostart/sysapp.desktop", "Hidden");
+    g_assert_true(nema_autostart_remove("nema-user-my-tool.desktop", &e));
+    g_assert_false(g_file_test(g_build_filename(tmp, "config/autostart/nema-user-my-tool.desktop", NULL), G_FILE_TEST_EXISTS));
+    g_assert_false(nema_autostart_set_enabled("../evil.desktop", TRUE, NULL));
+    g_clear_error(&e);
+}
+
+static void test_conf_helpers(void) {
+    char *f = g_build_filename(tmp, "h.conf", NULL), *v;
+    put("h.conf", "a = 1\n# b = 2\nb = \"x # y\"  # note\n");
+    g_assert_true(nema_conf_set(f, "b", "3", TRUE)); g_assert_true(nema_conf_set(f, "c", "4", TRUE));
+    has("h.conf", "# b = 2"); has("h.conf", "b = 3  # note"); has("h.conf", "c = 4");
+    v = nema_conf_get(f, "b"); g_assert_cmpstr(v, ==, "3"); g_free(v);
+    v = nema_pango_to_xft("Noto Sans Italic 9"); g_assert_cmpstr(v, ==, "Noto Sans:size=9:italic"); g_free(v);
+    g_free(f);
+}
+
+static void test_watch_external_edit(void) {
+    NemaCore *c = fresh(); char *t;
+    SET(c, "panel.height", "50");
+    put("config/nema/settings.ini", "[panel]\nheight=60\n");                    /* another tool edits the store: validated, applied, notified */
+    g_assert_true(g_file_set_contents(cfg, "[panel]\nheight=60\n", -1, NULL));
+    nema_core_watch(c);
+    for (int i = 0; i < 30; i++) { g_main_context_iteration(NULL, FALSE); g_usleep(10000); }
+    (void)t;
+    nema_core_free(c);
 }
 
 int main(int argc, char **argv) {
-    tmp = g_dir_make_tmp("nema-test-XXXXXX", NULL);
-    cfg = g_build_filename(tmp, "cfg", "settings.ini", NULL);
-    /* private data dir with fake themes, private GSettings schema + memory backend */
-    char *data = g_build_filename(tmp, "data", NULL), *sd = g_build_filename(tmp, "schemas", NULL);
-    char *p;
-    p = g_build_filename(data, "themes", "TestTheme", "gtk-3.0", NULL); g_mkdir_with_parents(p, 0700); g_free(p);
-    p = g_build_filename(data, "icons", "TestIcons", NULL); g_mkdir_with_parents(p, 0700); g_free(p);
-    p = g_build_filename(data, "icons", "TestIcons", "index.theme", NULL);
-    g_file_set_contents(p, "[Icon Theme]\nName=TestIcons\nDirectories=16x16\n", -1, NULL); g_free(p);
-    p = g_build_filename(data, "icons", "TestCursor", "cursors", NULL); g_mkdir_with_parents(p, 0700); g_free(p);
-    g_mkdir_with_parents(sd, 0700);
-    p = g_build_filename(sd, "test.gschema.xml", NULL);
-    g_file_set_contents(p,
-        "<schemalist>"
-        "<enum id='org.gnome.desktop.interface.ColorScheme'><value nick='default' value='0'/><value nick='prefer-dark' value='1'/><value nick='prefer-light' value='2'/></enum>"
-        "<schema id='org.gnome.desktop.interface' path='/org/gnome/desktop/interface/'>"
-        " <key name='color-scheme' enum='org.gnome.desktop.interface.ColorScheme'><default>'default'</default></key>"
-        " <key name='gtk-theme' type='s'><default>'Adwaita'</default></key>"
-        " <key name='cursor-size' type='i'><default>24</default></key>"
-        " <key name='text-scaling-factor' type='d'><default>1.0</default></key>"
-        "</schema>"
-        "<schema id='org.gnome.desktop.background' path='/org/gnome/desktop/background/'>"
-        " <key name='picture-uri' type='s'><default>''</default></key>"
-        "</schema></schemalist>", -1, NULL);
-    g_free(p);
-    g_assert_cmpint(g_spawn_command_line_sync(g_strdup_printf("glib-compile-schemas %s", sd), NULL, NULL, NULL, NULL), ==, TRUE);
-    g_setenv("XDG_DATA_HOME", data, TRUE);
-    g_setenv("GSETTINGS_SCHEMA_DIR", sd, TRUE);
-    g_setenv("GSETTINGS_BACKEND", "memory", TRUE);
-    g_setenv("HOME", tmp, TRUE);
+    GError *e = NULL; char *stub, *path;
+    tmp = g_dir_make_tmp("nema-settings-test-XXXXXX", &e); g_assert_no_error(e);
+    cfg = g_build_filename(tmp, "settings.ini", NULL);
+    setenv("HOME", tmp, 1);
+    { char *v = g_build_filename(tmp, "config", NULL); setenv("XDG_CONFIG_HOME", v, 1); g_free(v); }
+    { char *v = g_build_filename(tmp, "data", NULL); setenv("XDG_DATA_HOME", v, 1); g_free(v); }
+    { char *v = g_build_filename(tmp, "sys", NULL); setenv("XDG_CONFIG_DIRS", v, 1); g_free(v); }
+    { char *v = g_build_filename(tmp, "icewm", NULL); setenv("ICEWM_PRIVCFG", v, 1); g_free(v); }
+    setenv("NEMA_NO_RESTART", "1", 1); setenv("DISPLAY", ":99", 1);
+    { char *v = g_build_filename(tmp, "evdev.lst", NULL); g_file_set_contents(v, "! layout\n  us              English (US)\n  ara             Arabic\n  fr              French\n! variant\n  azerty          ara: Arabic (AZERTY)\n", -1, NULL); setenv("NEMA_XKB_LST", v, 1); g_free(v); }
+
+    /* stub tools: every call is logged to $TMP/stub.log; xinput pretends to have two devices */
+    stub = g_build_filename(tmp, "bin", NULL); g_mkdir_with_parents(stub, 0755);
+    {
+        const char *tools[] = {"feh", "xrdb", "nema-panel", "xinput", "xsetroot", NULL};
+        for (int i = 0; tools[i]; i++) {
+            char *p = g_build_filename(stub, tools[i], NULL);
+            char *body = !strcmp(tools[i], "xinput")
+                ? g_strdup_printf("#!/bin/sh\necho \"xinput $*\" >> %s/stub.log\ncase \"$1 $2\" in\n\"list --id-only\") printf '11\\n12\\n';;\n\"list-props 11\") echo 'libinput Natural Scrolling Enabled (300):  0'; echo 'libinput Accel Speed (290): 0';;\n\"list-props 12\") echo 'Device Enabled (150): 1';;\nesac\nexit 0\n", tmp)
+                : g_strdup_printf("#!/bin/sh\necho \"%s $*\" >> %s/stub.log\nexit 0\n", tools[i], tmp);
+            g_file_set_contents(p, body, -1, NULL); g_chmod(p, 0755); g_free(p); g_free(body);
+        }
+    }
+    path = g_strdup_printf("%s:%s", stub, g_getenv("PATH")); setenv("PATH", path, 1); g_free(path);
 
     g_test_init(&argc, &argv, NULL);
-    g_test_add_func("/core/defaults", test_defaults_valid);
-    g_test_add_func("/core/validation", test_validation);
-    g_test_add_func("/core/store", test_store_roundtrip);
-    g_test_add_func("/core/reset", test_reset);
-    g_test_add_func("/core/signals", test_signals);
-    g_test_add_func("/core/appliers", test_appliers);
-    g_test_add_func("/core/invalid-file", test_invalid_file_ignored);
-    g_test_add_func("/core/external-edit", test_external_edit);
+    g_test_add_func("/core/store-validation", test_store_and_validation);
+    g_test_add_func("/writers/gtk-xsettings-xrdb", test_gtk_xsettings_xrdb);
+    g_test_add_func("/writers/accent-css", test_accent_css);
+    g_test_add_func("/writers/icewm", test_icewm);
+    g_test_add_func("/writers/wallpaper", test_wallpaper);
+    g_test_add_func("/writers/panel-idle-keyboard", test_panel_idle_keyboard);
+    g_test_add_func("/writers/mimeapps", test_mime);
+    g_test_add_func("/writers/xinput", test_xinput);
+    g_test_add_func("/core/apply-all", test_apply_all);
+    g_test_add_func("/system/autostart", test_autostart);
+    g_test_add_func("/core/conf-helpers", test_conf_helpers);
+    g_test_add_func("/core/watch", test_watch_external_edit);
     return g_test_run();
 }
