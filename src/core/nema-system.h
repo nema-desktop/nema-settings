@@ -26,6 +26,10 @@ GPtrArray *nema_apps_for_mime(const char *mimes);   /* of NemaApp*, sorted by na
 char *nema_app_name(const char *id);                /* display name or a copy of id */
 char *nema_app_system_default(const char *mime);    /* desktop id from mimeapps.list or NULL */
 
+/* terminal emulators found in PATH; id = program name, name = display name; g_ptr_array_unref() */
+GPtrArray *nema_terminals(void);
+char *nema_terminal_name(const char *program);      /* display name, or a copy of the program */
+
 /* startup applications (XDG autostart) */
 typedef struct { char *id; char *name; char *exec; gboolean enabled; gboolean user_created; } NemaStartup;
 GPtrArray *nema_autostart_list(void);               /* of NemaStartup*; g_ptr_array_unref() */

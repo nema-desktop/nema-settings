@@ -5,6 +5,7 @@
 #include <glib/gi18n.h>
 #include "nema-core.h"
 #include "nema-system.h"
+#include "nema-extras.h"
 
 /* Layout helpers (widgets.c) */
 GtkWidget *nema_page_new(GtkWidget **content);                       /* scrolled page, returns the vbox */
@@ -50,5 +51,10 @@ GtkWidget *nema_page_keyboard(NemaCore *core);
 GtkWidget *nema_page_mouse(NemaCore *core);
 GtkWidget *nema_page_workspaces(NemaCore *core);
 GtkWidget *nema_page_system(NemaCore *core);
+GtkWidget *nema_page_display(NemaCore *core);
+GtkWidget *nema_page_sound(NemaCore *core);
+GtkWidget *nema_page_shortcuts(NemaCore *core);
+GtkWidget *nema_page_backup(NemaCore *core);
+GtkWidget *nema_page_about(NemaCore *core);
 
 #endif

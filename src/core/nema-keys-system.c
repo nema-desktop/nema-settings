@@ -7,6 +7,7 @@ static const NemaTarget T_BLANK[] = {{"idle", "blank_seconds", NULL}, E};
 M(web, "x-scheme-handler/http;x-scheme-handler/https;text/html"); M(mail, "x-scheme-handler/mailto"); M(files, "inode/directory");
 M(text, "text/plain"); M(image, "image/png;image/jpeg;image/gif;image/webp"); M(video, "video/mp4;video/x-matroska;video/webm");
 M(audio, "audio/mpeg;audio/flac;audio/ogg"); M(pdf, "application/pdf");
+static const NemaTarget T_TERM[] = {{"nemaconf", "NEMA_TERMINAL", NULL}, E};
 #define A(id, k, mimes) {id, NEMA_VALUE_STRING, NEMA_KIND_APP, "", 0, 0, mimes, T_##k}
 
 const NemaKeyDef nema_keys_system[] = {
@@ -20,4 +21,5 @@ const NemaKeyDef nema_keys_system[] = {
     A("system.default.video", video, "video/mp4;video/x-matroska;video/webm"),
     A("system.default.audio", audio, "audio/mpeg;audio/flac;audio/ogg"),
     A("system.default.pdf", pdf, "application/pdf"),
+    {"system.default.terminal", NEMA_VALUE_STRING, NEMA_KIND_TERMINAL, "", 0, 0, NULL, T_TERM},
     {NULL, 0, 0, NULL, 0, 0, NULL, NULL}};

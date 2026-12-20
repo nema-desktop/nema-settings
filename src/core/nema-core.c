@@ -187,6 +187,11 @@ char **nema_core_list_choices(NemaCore *core, const char *id) {
         gboolean has_def = FALSE;
         for (guint i = 0; i < l->len; i++) { g_ptr_array_add(out, g_strdup(l->pdata[i])); if (!strcmp(l->pdata[i], d->def)) has_def = TRUE; }
         if (!has_def) g_ptr_array_insert(out, 0, g_strdup(d->def));
+    } else if (d->kind == NEMA_KIND_TERMINAL) {
+        GPtrArray *l = nema_terminals();
+        g_ptr_array_add(out, g_strdup(""));
+        for (guint i = 0; i < l->len; i++) g_ptr_array_add(out, g_strdup(((NemaApp *)l->pdata[i])->id));
+        g_ptr_array_unref(l);
     } else if (d->kind == NEMA_KIND_APP) {
         GPtrArray *l = nema_apps_for_mime(d->choices);
         g_ptr_array_add(out, g_strdup(""));
@@ -264,6 +269,16 @@ static gboolean validate(NemaCore *core, const NemaKeyDef *d, GVariant *v, gbool
             for (guint i = 0; i < l->len; i++) if (!strcmp(((NemaApp *)l->pdata[i])->id, s)) { g_ptr_array_unref(l); return TRUE; }
             g_ptr_array_unref(l);
             return fail(err, NEMA_CORE_ERROR_CHOICE, "'%s' is not an installed application for this task", s);
+        }
+        case NEMA_KIND_TERMINAL: {
+            if (!*s) return TRUE;
+            for (const char *p = s; *p; p++)
+                if (!g_ascii_isalnum(*p) && !strchr("._-+", *p)) return fail(err, NEMA_CORE_ERROR_INVALID, "'%s' is not a valid program name", s);
+            if (!fs) return TRUE;
+            GPtrArray *l = nema_terminals();
+            for (guint i = 0; i < l->len; i++) if (!strcmp(((NemaApp *)l->pdata[i])->id, s)) { g_ptr_array_unref(l); return TRUE; }
+            g_ptr_array_unref(l);
+            return fail(err, NEMA_CORE_ERROR_CHOICE, "'%s' is not an installed terminal emulator", s);
         }
         case NEMA_KIND_KBD_LAYOUTS:
             return nema_kbd_valid_layouts(s, fs, err) ? TRUE : FALSE;

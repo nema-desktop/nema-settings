@@ -177,3 +177,22 @@ gboolean nema_autostart_remove(const char *id, GError **err) {
     g_free(p);
     return nema_autostart_set_enabled(id, FALSE, err);        /* system entry: switch off instead of deleting */
 }
+
+/* ---- terminal emulators ---- */
+static const struct { const char *prog, *name; } TERMS[] = {
+    {"hel-terminal", "Helwan Terminal"}, {"xfce4-terminal", "Xfce Terminal"}, {"gnome-terminal", "GNOME Terminal"}, {"kgx", "Console"},
+    {"konsole", "Konsole"}, {"kitty", "kitty"}, {"alacritty", "Alacritty"}, {"wezterm", "WezTerm"}, {"foot", "foot"}, {"tilix", "Tilix"},
+    {"terminator", "Terminator"}, {"lxterminal", "LXTerminal"}, {"qterminal", "QTerminal"}, {"mate-terminal", "MATE Terminal"},
+    {"sakura", "Sakura"}, {"terminology", "Terminology"}, {"cool-retro-term", "Cool Retro Term"}, {"st", "st"}, {"urxvt", "rxvt-unicode"}, {"xterm", "XTerm"}};
+GPtrArray *nema_terminals(void) {
+    GPtrArray *r = g_ptr_array_new_with_free_func((GDestroyNotify)NULL);
+    for (guint i = 0; i < G_N_ELEMENTS(TERMS); i++) {
+        char *p = g_find_program_in_path(TERMS[i].prog); if (!p) continue; g_free(p);
+        NemaApp *a = g_new0(NemaApp, 1); a->id = g_strdup(TERMS[i].prog); a->name = g_strdup(TERMS[i].name); g_ptr_array_add(r, a);
+    }
+    return r;
+}
+char *nema_terminal_name(const char *program) {
+    for (guint i = 0; i < G_N_ELEMENTS(TERMS); i++) if (!strcmp(TERMS[i].prog, program)) return g_strdup(TERMS[i].name);
+    return g_strdup(program);
+}

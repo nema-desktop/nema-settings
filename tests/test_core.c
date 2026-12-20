@@ -2,6 +2,7 @@
 #include "nema-core.h"
 #include "nema-system.h"
 #include "nema-internal.h"
+#include "nema-extras.h"
 #include <glib/gstdio.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <string.h>
@@ -200,6 +201,94 @@ static void test_watch_external_edit(void) {
     nema_core_free(c);
 }
 
+
+/* ---- displays, audio, shortcuts, snapshots, about (stub xrandr / pactl) ---- */
+static void test_extras(void) {
+    GError *e = NULL; char *log;
+    GPtrArray *o = nema_display_list();
+    g_assert_cmpuint(o->len, ==, 3);
+    NemaOutput *a = o->pdata[0], *b = o->pdata[1], *c = o->pdata[2];
+    g_assert_cmpstr(a->name, ==, "eDP-1"); g_assert_true(a->primary && a->active);
+    g_assert_cmpint(a->w, ==, 1920); g_assert_cmpstr(a->current, ==, "1920x1080"); g_assert_cmpfloat(a->rate, ==, 60.0);
+    g_assert_cmpuint(a->modes->len, ==, 4); g_assert_cmpstr(a->modes->pdata[1], ==, "1920x1080@59.94");
+    g_assert_cmpstr(b->rotation, ==, "left"); g_assert_cmpint(b->x, ==, 1920);
+    g_assert_false(c->connected);
+    g_ptr_array_unref(o);
+    g_assert_true(nema_display_set("eDP-1", "1280x720", 60, "normal", &e)); g_assert_no_error(e);
+    log = slurp("stub.log"); g_assert_nonnull(strstr(log, "xrandr --output eDP-1 --mode 1280x720 --rate 60.00 --rotate normal")); g_free(log);
+    g_assert_false(nema_display_set("eDP-1; rm", NULL, 0, NULL, &e)); g_clear_error(&e);
+    g_assert_false(nema_display_set("eDP-1", "bogus", 0, NULL, &e)); g_clear_error(&e);
+    g_assert_false(nema_display_set("eDP-1", NULL, 0, "sideways", &e)); g_clear_error(&e);
+    g_assert_true(nema_display_arrange("HDMI-1", "right-of", "eDP-1", &e));
+    g_assert_false(nema_display_arrange("HDMI-1", "inside", "eDP-1", &e)); g_clear_error(&e);
+    g_assert_false(nema_display_scale("eDP-1", 5, &e)); g_clear_error(&e);
+    g_assert_true(nema_display_off("HDMI-1", &e));
+
+    GPtrArray *s = nema_audio_list(FALSE);
+    g_assert_cmpuint(s->len, ==, 2); NemaAudioDev *d = s->pdata[0];
+    g_assert_cmpstr(d->desc, ==, "Built-in Audio"); g_assert_true(d->is_default); g_assert_cmpint(d->volume, ==, 60);
+    g_assert_true(((NemaAudioDev *)s->pdata[1])->mute); g_ptr_array_unref(s);
+    s = nema_audio_list(TRUE); g_assert_cmpuint(s->len, ==, 1); g_ptr_array_unref(s);   /* the monitor is hidden */
+    g_assert_true(nema_audio_set_volume("b2", 200, FALSE, &e));   /* clamped to 150 */
+    log = slurp("stub.log"); g_assert_nonnull(strstr(log, "pactl set-sink-volume b2 150%")); g_free(log);
+    g_assert_false(nema_audio_set_default("x y", FALSE, &e)); g_clear_error(&e);
+    g_assert_false(nema_audio_set_default("--evil", FALSE, &e)); g_clear_error(&e);
+
+    /* shortcuts */
+    put("icewm/keys", "# mine\nkey \"Alt+F1\" nema-start\nkey \"Super+e\" nema-files\n");
+    char *n = nema_shortcut_normalize("control+SHIFT+T", &e); g_assert_cmpstr(n, ==, "Ctrl+Shift+t"); g_free(n);
+    g_assert_null(nema_shortcut_normalize("Foo+x", &e)); g_clear_error(&e);
+    g_assert_false(nema_shortcut_set("x", "cmd", FALSE, &e)); g_clear_error(&e);                 /* bare key refused */
+    g_assert_false(nema_shortcut_set("Super+E", "other", FALSE, &e)); g_assert_nonnull(strstr(e->message, "nema-files")); g_clear_error(&e);
+    g_assert_cmpstr(nema_shortcut_owner("super+e"), ==, "nema-files");
+    g_assert_true(nema_shortcut_set("Super+E", "other", TRUE, &e));
+    g_assert_true(nema_shortcut_set("Super+t", "nema-open terminal", FALSE, &e));
+    g_assert_false(nema_shortcut_set("Super+u", "a\nb", FALSE, &e)); g_clear_error(&e);
+    has("icewm/keys", "# mine"); has("icewm/keys", "key \"Super+e\" other"); has("icewm/keys", "key \"Super+t\" nema-open terminal");
+    g_assert_true(nema_shortcut_remove("alt+f1", &e));
+    { char *k = slurp("icewm/keys"); g_assert_null(strstr(k, "Alt+F1")); g_assert_nonnull(strstr(k, "# mine")); g_free(k); }
+    g_assert_false(nema_shortcut_remove("Alt+F1", &e)); g_clear_error(&e);
+
+    /* snapshots: save, change, restore, undo; unknown/invalid keys are skipped, not fatal */
+    NemaCore *core = fresh();
+    g_assert_true(nema_core_set_text(core, "mouse.pointer.speed", "0.4", &e));
+    g_assert_true(nema_snapshot_save(core, "work", &e));
+    g_assert_false(nema_snapshot_save(core, "../evil", &e)); g_clear_error(&e);
+    g_assert_true(nema_core_set_text(core, "mouse.pointer.speed", "-0.5", &e));
+    g_assert_true(nema_core_set_text(core, "windows.snap.distance", "30", &e));
+    guint ok = 0, bad = 0; g_assert_true(nema_snapshot_restore(core, "work", &ok, &bad, &e)); g_assert_cmpuint(bad, ==, 0);
+    { char *v = nema_core_get_text(core, "mouse.pointer.speed"); g_assert_cmpstr(v, ==, "0.4"); g_free(v);
+      g_assert_true(nema_core_is_default(core, "windows.snap.distance")); }          /* absent in the snapshot = default */
+    g_assert_true(nema_snapshot_undo(core, &e));
+    { char *v = nema_core_get_text(core, "mouse.pointer.speed"); g_assert_cmpstr(v, ==, "-0.5"); g_free(v);
+      v = nema_core_get_text(core, "windows.snap.distance"); g_assert_cmpstr(v, ==, "30"); g_free(v); }
+    put("bad.ini", "[mouse]\npointer.speed=9\n[windows]\nsnap.distance=12\n");   /* 9 is out of range */
+    { char *f = g_build_filename(tmp, "bad.ini", NULL); g_assert_true(nema_snapshot_restore(core, f, &ok, &bad, &e)); g_free(f);
+      char *v = nema_core_get_text(core, "windows.snap.distance"); g_assert_cmpstr(v, ==, "12"); g_free(v); g_assert_cmpuint(bad, >=, 1); }
+    g_assert_false(nema_snapshot_restore(core, "missing", &ok, &bad, &e)); g_clear_error(&e);
+    nema_core_free(core);
+
+    GPtrArray *ab = nema_about(); g_assert_cmpuint(ab->len, >=, 3); g_ptr_array_unref(ab);
+}
+
+static void test_terminal(void) {
+    GError *e = NULL; NemaCore *c = fresh();
+    char *oldpath = g_strdup(g_getenv("PATH")), *only = g_build_filename(tmp, "bin", NULL);
+    setenv("PATH", only, 1);   /* hermetic: the terminals of the machine running the tests must not count */
+    GPtrArray *t = nema_terminals(); g_assert_cmpuint(t->len, ==, 2);       /* the stubs: kitty and xterm */
+    g_ptr_array_unref(t);
+    put("config/nema/nema.conf", "# mine\nNEMA_TERMINAL=\"\"\nNEMA_EDITOR=\"nano\"\n");
+    g_assert_true(nema_core_set_text(c, "system.default.terminal", "kitty", &e));
+    has("config/nema/nema.conf", "NEMA_TERMINAL=\"kitty\""); has("config/nema/nema.conf", "NEMA_EDITOR=\"nano\""); has("config/nema/nema.conf", "# mine");
+    g_assert_false(nema_core_set_text(c, "system.default.terminal", "gnome-terminal", &e)); g_clear_error(&e);   /* not installed */
+    g_assert_false(nema_core_set_text(c, "system.default.terminal", "kitty; rm -rf ~", &e)); g_clear_error(&e);
+    g_assert_true(nema_core_reset(c, "system.default.terminal", &e));
+    has("config/nema/nema.conf", "NEMA_TERMINAL=\"\"");
+    char **ch = nema_core_list_choices(c, "system.default.terminal"); g_assert_cmpuint(g_strv_length(ch), ==, 3); g_strfreev(ch);
+    setenv("PATH", oldpath, 1); g_free(oldpath); g_free(only);
+    nema_core_free(c);
+}
+
 int main(int argc, char **argv) {
     GError *e = NULL; char *stub, *path;
     tmp = g_dir_make_tmp("nema-settings-test-XXXXXX", &e); g_assert_no_error(e);
@@ -215,11 +304,13 @@ int main(int argc, char **argv) {
     /* stub tools: every call is logged to $TMP/stub.log; xinput pretends to have two devices */
     stub = g_build_filename(tmp, "bin", NULL); g_mkdir_with_parents(stub, 0755);
     {
-        const char *tools[] = {"feh", "xrdb", "nema-panel", "xinput", "xsetroot", NULL};
+        const char *tools[] = {"feh", "xrdb", "nema-panel", "xinput", "xsetroot", "xrandr", "pactl", "nema-theme", "icewm", "kitty", "xterm", "redshift", "xset", "setxkbmap", "fc-cache", NULL};
         for (int i = 0; tools[i]; i++) {
             char *p = g_build_filename(stub, tools[i], NULL);
             char *body = !strcmp(tools[i], "xinput")
                 ? g_strdup_printf("#!/bin/sh\necho \"xinput $*\" >> %s/stub.log\ncase \"$1 $2\" in\n\"list --id-only\") printf '11\\n12\\n';;\n\"list-props 11\") echo 'libinput Natural Scrolling Enabled (300):  0'; echo 'libinput Accel Speed (290): 0';;\n\"list-props 12\") echo 'Device Enabled (150): 1';;\nesac\nexit 0\n", tmp)
+                : !strcmp(tools[i], "xrandr") ? g_strdup_printf("#!/bin/sh\necho \"xrandr $*\" >> %s/stub.log\nif [ \"$1\" = --query ]; then\ncat <<'EOT'\nScreen 0: minimum 320 x 200, current 3000 x 1920, maximum 16384 x 16384\neDP-1 connected primary 1920x1080+0+0 (normal left inverted right x axis y axis) 344mm x 193mm\n   1920x1080     60.00*+  59.94    50.00  \n   1280x720      60.00  \nHDMI-1 connected 1080x1920+1920+0 left (normal left inverted right x axis y axis) 527mm x 296mm\n   1920x1080     60.00 +  50.00  \nDP-1 disconnected (normal left inverted right x axis y axis)\nEOT\nfi\nexit 0\n", tmp)
+                : !strcmp(tools[i], "pactl") ? g_strdup_printf("#!/bin/sh\necho \"pactl $*\" >> %s/stub.log\ncase \"$1 $2\" in\n\"get-default-sink\"*) echo a1;;\n\"get-default-source\"*) echo m1;;\n\"list sinks\") printf 'Sink #1\\n\\tName: a1\\n\\tDescription: Built-in Audio\\n\\tMute: no\\n\\tVolume: front-left: 1 / 60%%%% / 0 dB\\nSink #2\\n\\tName: b2\\n\\tDescription: Headphones\\n\\tMute: yes\\n\\tVolume: front-left: 1 / 100%%%% / 0 dB\\n';;\n\"list sources\") printf 'Source #1\\n\\tName: a1.monitor\\n\\tDescription: Monitor\\n\\tVolume: 100%%%%\\nSource #2\\n\\tName: m1\\n\\tDescription: USB Mic\\n\\tMute: no\\n\\tVolume: front-left: 1 / 80%%%% / 0 dB\\n';;\nesac\nexit 0\n", tmp)
                 : g_strdup_printf("#!/bin/sh\necho \"%s $*\" >> %s/stub.log\nexit 0\n", tools[i], tmp);
             g_file_set_contents(p, body, -1, NULL); g_chmod(p, 0755); g_free(p); g_free(body);
         }
@@ -239,5 +330,7 @@ int main(int argc, char **argv) {
     g_test_add_func("/system/autostart", test_autostart);
     g_test_add_func("/core/conf-helpers", test_conf_helpers);
     g_test_add_func("/core/watch", test_watch_external_edit);
+    g_test_add_func("/extras/display-audio-shortcuts-snapshots", test_extras);
+    g_test_add_func("/system/terminal", test_terminal);
     return g_test_run();
 }

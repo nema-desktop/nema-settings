@@ -58,6 +58,7 @@ GtkWidget *nema_page_system(NemaCore *core) {
     nema_add(l, _("Email"), NULL, CB("system.default.mail"));
     nema_add(l, _("Files"), NULL, CB("system.default.files"));
     nema_add(l, _("Text editor"), NULL, CB("system.default.text"));
+    nema_add(l, _("Terminal"), _("Used by the Terminal shortcut, the menu and \"Open in terminal\""), CB("system.default.terminal"));
     nema_add(l, _("Images"), NULL, CB("system.default.image"));
     nema_add(l, _("Video"), NULL, CB("system.default.video"));
     nema_add(l, _("Music"), NULL, CB("system.default.audio"));

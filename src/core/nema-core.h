@@ -46,7 +46,8 @@ typedef enum {
     NEMA_KIND_IMAGE,         /* "" or an absolute path to a readable image */
     NEMA_KIND_COLOR,         /* "" or #rrggbb */
     NEMA_KIND_APP,           /* "" or the desktop-file id of an app handling the mime types in `choices` ("a/b;c/d") */
-    NEMA_KIND_KBD_LAYOUTS    /* "us,ara(azerty)": up to 4 XKB layouts */
+    NEMA_KIND_KBD_LAYOUTS,   /* "us,ara(azerty)": up to 4 XKB layouts */
+    NEMA_KIND_TERMINAL       /* "" (automatic) or the program name of an installed terminal emulator */
 } NemaKind;
 
 /* Where a validated value is pushed in the live session: a writer (see

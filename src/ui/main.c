@@ -3,13 +3,18 @@
 
 static const NemaPageDef PAGES[] = {
     {"appearance", "preferences-desktop-wallpaper-symbolic", N_("Appearance"), nema_page_appearance},
+    {"display", "preferences-desktop-display-symbolic", N_("Displays"), nema_page_display},
+    {"sound", "audio-speakers-symbolic", N_("Sound"), nema_page_sound},
     {"desktop", "video-display-symbolic", N_("Desktop"), nema_page_desktop},
     {"windows", "window-new-symbolic", N_("Windows"), nema_page_windows},
     {"panel", "view-more-horizontal-symbolic", N_("Panel"), nema_page_panel},
     {"keyboard", "input-keyboard-symbolic", N_("Keyboard"), nema_page_keyboard},
     {"mouse", "input-mouse-symbolic", N_("Mouse"), nema_page_mouse},
     {"workspaces", "view-grid-symbolic", N_("Workspaces"), nema_page_workspaces},
+    {"shortcuts", "preferences-desktop-keyboard-shortcuts-symbolic", N_("Shortcuts"), nema_page_shortcuts},
     {"system", "emblem-system-symbolic", N_("System"), nema_page_system},
+    {"backup", "document-save-symbolic", N_("Backup"), nema_page_backup},
+    {"about", "help-about-symbolic", N_("About"), nema_page_about},
 };
 
 static NemaCore *g_core;

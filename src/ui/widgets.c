@@ -241,7 +241,8 @@ GtkWidget *nema_bind_combo(NemaCore *core, const char *id) {
     GtkWidget *w = gtk_combo_box_text_new(); char **ch = nema_core_list_choices(core, id); Binding *b;
     for (int i = 0; ch[i]; i++) {
         char *lab = NULL;
-        if (k->kind == NEMA_KIND_APP) lab = *ch[i] ? nema_app_name(ch[i]) : g_strdup(_("System default"));
+        if (k->kind == NEMA_KIND_TERMINAL) lab = *ch[i] ? nema_terminal_name(ch[i]) : g_strdup(_("Automatic"));
+        else if (k->kind == NEMA_KIND_APP) lab = *ch[i] ? nema_app_name(ch[i]) : g_strdup(_("System default"));
         else if (k->kind == NEMA_KIND_CHOICE && strchr(ch[i], '%')) {      /* clock / date format: show today's date in it */
             GDateTime *now = g_date_time_new_now_local(); char *f = g_date_time_format(now, ch[i]); g_date_time_unref(now);
             lab = f ? f : g_strdup(ch[i]);

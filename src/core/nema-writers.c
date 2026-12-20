@@ -291,6 +291,15 @@ static gboolean w_panel(NemaCore *core, const char *key, const char *text) {
     return ok;
 }
 
+/* nema.conf is a shell fragment read by the Nema desktop tools: KEY="value" */
+static gboolean w_nemaconf(NemaCore *core, const char *key, const char *text) {
+    for (const char *p = text; *p; p++) if (!g_ascii_isalnum(*p) && !strchr("._-+", *p)) return FALSE;
+    char *path = nema_config_file("nema.conf"), *q = g_strdup_printf("\"%s\"", text);
+    gboolean ok = nema_conf_set(path, key, q, FALSE);
+    g_free(q); g_free(path);
+    return ok;
+}
+
 static gboolean w_idle(NemaCore *core, const char *key, const char *text) {
     char *path = nema_config_file("idle.conf");
     gboolean ok = nema_conf_set(path, key, text, FALSE);
@@ -421,7 +430,7 @@ static gboolean w_cli(NemaCore *core, const char *key, const char *text) {
 static const struct { const char *name; gboolean (*fn)(NemaCore *, const char *, const char *); } WRITERS[] = {
     {"gtk", w_gtk}, {"xsettings", w_xsettings}, {"xrdb", w_xrdb}, {"icewm", w_icewm}, {"wallpaper", w_wallpaper},
     {"panel", w_panel}, {"idle", w_idle}, {"gtkcss", w_gtkcss}, {"fontconfig", w_fontconfig}, {"xinput", w_xinput},
-    {"mimeapps", w_mimeapps}, {"nightlight", w_nightlight}, {"cli", w_cli}};
+    {"mimeapps", w_mimeapps}, {"nightlight", w_nightlight}, {"nemaconf", w_nemaconf}, {"cli", w_cli}};
 
 gboolean nema_writer_apply(NemaCore *core, const char *writer, const char *key, const char *text) {
     for (guint i = 0; i < G_N_ELEMENTS(WRITERS); i++) if (!strcmp(WRITERS[i].name, writer)) return WRITERS[i].fn(core, key, text);

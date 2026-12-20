@@ -1,12 +1,14 @@
 # Maintainer: Helwan Linux
 pkgname=nema-settings
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="Settings for the Nema desktop: standalone, no dependency on any other desktop environment"
 arch=('x86_64' 'aarch64')
 license=('GPL3')
 depends=('gtk3' 'glib2' 'libx11' 'pango' 'gdk-pixbuf2' 'xorg-xrdb')
-optdepends=('xorg-xinput: mouse and touchpad options'
+optdepends=('xorg-xrandr: Displays page (resolution, refresh rate, rotation, scale, arrangement)'
+            'libpulse: Sound page (pactl: devices, volume, default device; works with PipeWire via pipewire-pulse)'
+            'xorg-xinput: mouse and touchpad options'
             'brightnessctl: screen brightness'
             'wireplumber: volume (wpctl)'
             'redshift: night light'
