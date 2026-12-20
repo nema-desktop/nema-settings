@@ -184,15 +184,52 @@ static const struct { const char *prog, *name; } TERMS[] = {
     {"konsole", "Konsole"}, {"kitty", "kitty"}, {"alacritty", "Alacritty"}, {"wezterm", "WezTerm"}, {"foot", "foot"}, {"tilix", "Tilix"},
     {"terminator", "Terminator"}, {"lxterminal", "LXTerminal"}, {"qterminal", "QTerminal"}, {"mate-terminal", "MATE Terminal"},
     {"sakura", "Sakura"}, {"terminology", "Terminology"}, {"cool-retro-term", "Cool Retro Term"}, {"st", "st"}, {"urxvt", "rxvt-unicode"}, {"xterm", "XTerm"}};
-GPtrArray *nema_terminals(void) {
-    GPtrArray *r = g_ptr_array_new_with_free_func((GDestroyNotify)NULL);
-    for (guint i = 0; i < G_N_ELEMENTS(TERMS); i++) {
-        char *p = g_find_program_in_path(TERMS[i].prog); if (!p) continue; g_free(p);
-        NemaApp *a = g_new0(NemaApp, 1); a->id = g_strdup(TERMS[i].prog); a->name = g_strdup(TERMS[i].name); g_ptr_array_add(r, a);
+static void term_add(GPtrArray *r, const char *prog, const char *name) {
+    for (guint i = 0; i < r->len; i++) if (!strcmp(((NemaApp *)r->pdata[i])->id, prog)) return;
+    NemaApp *a = g_new0(NemaApp, 1); a->id = g_strdup(prog); a->name = g_strdup(name); g_ptr_array_add(r, a);
+}
+static void term_scan_dir(GPtrArray *r, const char *dir) {
+    char *apps = g_build_filename(dir, "applications", NULL); GDir *d = g_dir_open(apps, 0, NULL); const char *f;
+    while (d && (f = g_dir_read_name(d))) {
+        if (!g_str_has_suffix(f, ".desktop")) continue;
+        char *path = g_build_filename(apps, f, NULL); GKeyFile *kf = g_key_file_new();
+        if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL) && !g_key_file_get_boolean(kf, "Desktop Entry", "Hidden", NULL)
+            && !g_key_file_get_boolean(kf, "Desktop Entry", "NoDisplay", NULL)) {
+            char *cats = g_key_file_get_string(kf, "Desktop Entry", "Categories", NULL), *exec = g_key_file_get_string(kf, "Desktop Entry", "Exec", NULL);
+            if (cats && exec && strstr(cats, "TerminalEmulator")) {
+                char **argv = NULL; int argc = 0;
+                if (g_shell_parse_argv(exec, &argc, &argv, NULL) && argc > 0) {
+                    char *prog = g_path_get_basename(argv[0]); char *found = g_find_program_in_path(prog);
+                    gboolean ok = found != NULL; for (const char *c = prog; *c; c++) if (!g_ascii_isalnum(*c) && !strchr("._-+", *c)) ok = FALSE;
+                    if (ok) { char *name = g_key_file_get_locale_string(kf, "Desktop Entry", "Name", NULL, NULL); term_add(r, prog, name ? name : prog); g_free(name); }
+                    g_free(found); g_free(prog);
+                }
+                g_strfreev(argv);
+            }
+            g_free(cats); g_free(exec);
+        }
+        g_key_file_free(kf); g_free(path);
     }
+    if (d) g_dir_close(d);
+    g_free(apps);
+}
+static gint term_cmp(gconstpointer a, gconstpointer b) {
+    return g_utf8_collate((*(NemaApp *const *)a)->name, (*(NemaApp *const *)b)->name);
+}
+/* Installed terminal emulators: every application whose desktop file has the TerminalEmulator category
+ * (the standard way programs declare it) plus a list of well-known ones found in PATH. */
+GPtrArray *nema_terminals(void) {
+    GPtrArray *r = g_ptr_array_new_with_free_func(app_free);
+    const char *const *sys = g_get_system_data_dirs();
+    term_scan_dir(r, g_get_user_data_dir());
+    for (int i = 0; sys[i]; i++) term_scan_dir(r, sys[i]);
+    for (guint i = 0; i < G_N_ELEMENTS(TERMS); i++) { char *p = g_find_program_in_path(TERMS[i].prog); if (p) { term_add(r, TERMS[i].prog, TERMS[i].name); g_free(p); } }
+    g_ptr_array_sort(r, term_cmp);
     return r;
 }
 char *nema_terminal_name(const char *program) {
-    for (guint i = 0; i < G_N_ELEMENTS(TERMS); i++) if (!strcmp(TERMS[i].prog, program)) return g_strdup(TERMS[i].name);
-    return g_strdup(program);
+    GPtrArray *l = nema_terminals(); char *n = NULL;
+    for (guint i = 0; i < l->len && !n; i++) if (!strcmp(((NemaApp *)l->pdata[i])->id, program)) n = g_strdup(((NemaApp *)l->pdata[i])->name);
+    g_ptr_array_unref(l);
+    return n ? n : g_strdup(program);
 }

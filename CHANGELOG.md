@@ -11,7 +11,7 @@ New pages and services (each is one core module `nema-extras` plus UI, plus `nem
 - **About**: system information.
 - Tests: 13 core tests (stubbed `xrandr`/`pactl`); the independence check is unchanged (no Cinnamon/GNOME).
 - **Default terminal** (System page, `nemactl set system.default.terminal kitty`): choose among the installed terminal
-  emulators or Automatic; written as `NEMA_TERMINAL="..."` in `~/.config/nema/nema.conf`, which the Nema desktop reads.
+  emulators (every application whose desktop file has the TerminalEmulator category, plus well-known ones found in PATH) or Automatic; written as `NEMA_TERMINAL="..."` in `~/.config/nema/nema.conf`, which the Nema desktop reads.
 - Tests no longer depend on the machine: stubs for every tool a writer can run (the real `nema-theme` made one
   test fail on a machine with Nema installed), and the terminal test hides the machine's own terminals.
 - Fixed packaging of 0.2.0: the first zip still contained the old prototype and a stale `page-planned.c`

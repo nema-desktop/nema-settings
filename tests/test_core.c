@@ -275,7 +275,10 @@ static void test_terminal(void) {
     GError *e = NULL; NemaCore *c = fresh();
     char *oldpath = g_strdup(g_getenv("PATH")), *only = g_build_filename(tmp, "bin", NULL);
     setenv("PATH", only, 1);   /* hermetic: the terminals of the machine running the tests must not count */
-    GPtrArray *t = nema_terminals(); g_assert_cmpuint(t->len, ==, 2);       /* the stubs: kitty and xterm */
+    put("data/applications/myterm.desktop", "[Desktop Entry]\nType=Application\nName=My Term\nExec=mytermx --flag %U\nCategories=System;TerminalEmulator;\n");
+    put("data/applications/gone.desktop", "[Desktop Entry]\nType=Application\nName=Gone\nExec=notinstalled\nCategories=TerminalEmulator;\n");
+    GPtrArray *t = nema_terminals(); g_assert_cmpuint(t->len, ==, 3);       /* kitty and xterm (known list) + mytermx (desktop entry); notinstalled is ignored */
+    { char *nm = nema_terminal_name("mytermx"); g_assert_cmpstr(nm, ==, "My Term"); g_free(nm); }
     g_ptr_array_unref(t);
     put("config/nema/nema.conf", "# mine\nNEMA_TERMINAL=\"\"\nNEMA_EDITOR=\"nano\"\n");
     g_assert_true(nema_core_set_text(c, "system.default.terminal", "kitty", &e));
@@ -284,7 +287,8 @@ static void test_terminal(void) {
     g_assert_false(nema_core_set_text(c, "system.default.terminal", "kitty; rm -rf ~", &e)); g_clear_error(&e);
     g_assert_true(nema_core_reset(c, "system.default.terminal", &e));
     has("config/nema/nema.conf", "NEMA_TERMINAL=\"\"");
-    char **ch = nema_core_list_choices(c, "system.default.terminal"); g_assert_cmpuint(g_strv_length(ch), ==, 3); g_strfreev(ch);
+    char **ch = nema_core_list_choices(c, "system.default.terminal"); g_assert_cmpuint(g_strv_length(ch), ==, 4); g_strfreev(ch);
+    g_assert_true(nema_core_set_text(c, "system.default.terminal", "mytermx", &e));
     setenv("PATH", oldpath, 1); g_free(oldpath); g_free(only);
     nema_core_free(c);
 }
@@ -304,7 +308,7 @@ int main(int argc, char **argv) {
     /* stub tools: every call is logged to $TMP/stub.log; xinput pretends to have two devices */
     stub = g_build_filename(tmp, "bin", NULL); g_mkdir_with_parents(stub, 0755);
     {
-        const char *tools[] = {"feh", "xrdb", "nema-panel", "xinput", "xsetroot", "xrandr", "pactl", "nema-theme", "icewm", "kitty", "xterm", "redshift", "xset", "setxkbmap", "fc-cache", NULL};
+        const char *tools[] = {"feh", "xrdb", "nema-panel", "xinput", "xsetroot", "xrandr", "pactl", "nema-theme", "icewm", "kitty", "xterm", "mytermx", "redshift", "xset", "setxkbmap", "fc-cache", NULL};
         for (int i = 0; tools[i]; i++) {
             char *p = g_build_filename(stub, tools[i], NULL);
             char *body = !strcmp(tools[i], "xinput")
