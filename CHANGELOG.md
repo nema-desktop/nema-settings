@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Fixed the build: a stale `src/ui/page-planned.c` defined five page functions a second time and the link failed.
+  Removed it, together with the old single-file prototype (`nema.c`, `nema.core.c`, `make_nema.py`, `ui.html`) that
+  still contained desktop-specific settings code. `make check` now builds everything first, so a link failure is
+  caught before packaging.
+
 ## 0.3.0
 New pages and services (each is one core module `nema-extras` plus UI, plus `nemactl` commands):
 - **Displays**: resolution, refresh rate, orientation, scale, primary display, position relative to another

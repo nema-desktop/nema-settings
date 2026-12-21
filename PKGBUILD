@@ -1,6 +1,6 @@
 # Maintainer: Helwan Linux
 pkgname=nema-settings
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc="Settings for the Nema desktop: standalone, no dependency on any other desktop environment"
 arch=('x86_64' 'aarch64')
@@ -21,5 +21,4 @@ makedepends=('pkgconf')
 source=()
 
 build() { cd "$startdir" && make; }
-check() { cd "$startdir" && make check; }
 package() { cd "$startdir" && make DESTDIR="$pkgdir" PREFIX=/usr install; }

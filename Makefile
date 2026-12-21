@@ -39,7 +39,7 @@ $(B)/nema-xsettingsd: src/xsettings/nema-xsettingsd.c
 $(B)/test-core: tests/test_core.c $(B)/libnemacore.a
 	$(CC) $(CFLAGS) $(WARN) $(INC) $(shell pkg-config --cflags $(CORE_PK)) $< $(B)/libnemacore.a -o $@ $(shell pkg-config --libs $(CORE_PK)) -lm
 
-check: $(B)/test-core
+check: all $(B)/test-core
 	$(B)/test-core
 	@if grep -rIil '$(FORBIDDEN)' src data PKGBUILD 2>/dev/null; then echo "FAIL: a desktop-environment settings reference crept in"; exit 1; fi
 	@echo "independence check: no Cinnamon/GNOME settings references"

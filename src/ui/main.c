@@ -210,6 +210,13 @@ static void activate(GApplication *app, gpointer d) {
 int main(int argc, char **argv) {
     GtkApplication *app;
     int rc;
+    /* --page ID / --page=ID opens that page (other Nema tools call it this way); same as NEMA_PAGE=ID. */
+    for (int i = 1; i < argc; i++) {
+        int used = 0;
+        if (g_strcmp0(argv[i], "--page") == 0 && i + 1 < argc) { g_setenv("NEMA_PAGE", argv[i + 1], TRUE); used = 2; }
+        else if (g_str_has_prefix(argv[i], "--page=")) { g_setenv("NEMA_PAGE", argv[i] + 7, TRUE); used = 1; }
+        if (used) { for (int j = i; j + used <= argc; j++) argv[j] = argv[j + used]; argc -= used; i--; }
+    }
     bindtextdomain(GETTEXT_PACKAGE, g_getenv("NEMA_LOCALEDIR") ? g_getenv("NEMA_LOCALEDIR") : "/usr/share/locale");
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
     textdomain(GETTEXT_PACKAGE);
