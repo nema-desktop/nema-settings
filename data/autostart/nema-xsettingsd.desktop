@@ -3,5 +3,6 @@ Type=Application
 Name=Nema XSETTINGS
 Comment=Live theme, font and cursor settings for GTK applications
 Exec=nema-xsettingsd
+OnlyShowIn=Nema;
 NoDisplay=true
 X-GNOME-Autostart-Phase=Initialization
