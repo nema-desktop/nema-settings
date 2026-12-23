@@ -56,5 +56,9 @@ GtkWidget *nema_page_sound(NemaCore *core);
 GtkWidget *nema_page_shortcuts(NemaCore *core);
 GtkWidget *nema_page_backup(NemaCore *core);
 GtkWidget *nema_page_about(NemaCore *core);
+GtkWidget *nema_page_users(NemaCore *core);
+GtkWidget *nema_page_software(NemaCore *core);
+GtkWidget *nema_page_power(NemaCore *core);
+GtkWidget *nema_page_a11y(NemaCore *core);
 
 #endif

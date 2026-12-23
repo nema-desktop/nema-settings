@@ -75,12 +75,17 @@ GPtrArray *nema_display_list(void) {
     }
     g_strfreev(lines); g_free(out); return res;
 }
+/* remember the layout for the next login (nema-display belongs to the desktop; fine when absent) */
+static gboolean saved(gboolean ok) {
+    if (ok) g_spawn_command_line_sync("nema-display save", NULL, NULL, NULL, NULL);
+    return ok;
+}
 static gboolean xr(GError **err, ...) {
     GPtrArray *a = g_ptr_array_new(); const char *s; va_list ap; va_start(ap, err);
     g_ptr_array_add(a, (gpointer)"xrandr");
     while ((s = va_arg(ap, const char *))) g_ptr_array_add(a, (gpointer)s);
     va_end(ap); g_ptr_array_add(a, NULL);
-    gboolean ok = runv((char **)a->pdata, err); g_ptr_array_free(a, TRUE); return ok;
+    gboolean ok = runv((char **)a->pdata, err); g_ptr_array_free(a, TRUE); return saved(ok);
 }
 gboolean nema_display_set(const char *name, const char *mode, double rate, const char *rotation, GError **err) {
     if (!valid_ident(name)) { ERR("invalid output name"); return FALSE; }
@@ -97,7 +102,7 @@ gboolean nema_display_set(const char *name, const char *mode, double rate, const
         g_ptr_array_add(a, (gpointer)"--rotate"); g_ptr_array_add(a, (gpointer)rotation);
     }
     g_ptr_array_add(a, NULL);
-    gboolean ok = runv((char **)a->pdata, err); g_ptr_array_free(a, TRUE); return ok;
+    gboolean ok = runv((char **)a->pdata, err); g_ptr_array_free(a, TRUE); return saved(ok);
 }
 gboolean nema_display_off(const char *name, GError **err) {
     if (!valid_ident(name)) { ERR("invalid output name"); return FALSE; }

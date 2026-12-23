@@ -12,7 +12,11 @@ CORE_OBJ := $(CORE_SRC:src/%.c=$(B)/%.o)
 UI_SRC   := $(wildcard src/ui/*.c)
 UI_OBJ   := $(UI_SRC:src/%.c=$(B)/%.o)
 
-all: $(B)/nemactl $(B)/nema-settings $(B)/nema-xsettingsd
+all: $(B)/nemactl $(B)/nema-settings $(B)/nema-xsettingsd $(B)/ar.mo
+
+$(B)/ar.mo: po/ar.po
+	@mkdir -p $(B)
+	msgfmt --check -o $@ $<
 
 $(B)/core/%.o: src/core/%.c
 	@mkdir -p $(dir $@)
@@ -53,6 +57,7 @@ clean:
 PREFIX ?= /usr
 DESTDIR ?=
 install: all
+	install -Dm644 $(B)/ar.mo $(DESTDIR)$(PREFIX)/share/locale/ar/LC_MESSAGES/nema-settings.mo
 	install -Dm755 $(B)/nema-settings $(DESTDIR)$(PREFIX)/bin/nema-settings
 	install -Dm755 $(B)/nemactl $(DESTDIR)$(PREFIX)/bin/nemactl
 	install -Dm755 $(B)/nema-xsettingsd $(DESTDIR)$(PREFIX)/bin/nema-xsettingsd

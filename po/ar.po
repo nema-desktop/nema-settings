@@ -1,0 +1,958 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nema-settings\n"
+"PO-Revision-Date: 2026-12-23 10:00+0200\n"
+"Last-Translator: Nema Desktop\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Appearance"
+msgstr "المظهر"
+
+msgid "Displays"
+msgstr "الشاشات"
+
+msgid "Sound"
+msgstr "الصوت"
+
+msgid "Desktop"
+msgstr "سطح المكتب"
+
+msgid "Windows"
+msgstr "النوافذ"
+
+msgid "Panel"
+msgstr "اللوحة"
+
+msgid "Keyboard"
+msgstr "لوحة المفاتيح"
+
+msgid "Mouse"
+msgstr "الفأرة"
+
+msgid "Workspaces"
+msgstr "مساحات العمل"
+
+msgid "Shortcuts"
+msgstr "الاختصارات"
+
+msgid "Power and time"
+msgstr "الطاقة والوقت"
+
+msgid "Users"
+msgstr "المستخدمون"
+
+msgid "Software"
+msgstr "مركز البرامج"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Backup"
+msgstr "النسخ الاحتياطي"
+
+msgid "About"
+msgstr "حول"
+
+msgid "No results"
+msgstr "لا توجد نتائج"
+
+msgid "Themes"
+msgstr "السمات"
+
+msgid "Style"
+msgstr "النمط"
+
+msgid "Light or dark controls in GTK applications"
+msgstr "عناصر فاتحة أو داكنة في تطبيقات GTK"
+
+msgid "Window theme"
+msgstr "سمة النوافذ"
+
+msgid "Controls, windows and borders"
+msgstr "الأزرار والنوافذ والحدود"
+
+msgid "Icon theme"
+msgstr "سمة الأيقونات"
+
+msgid "Animations"
+msgstr "الحركات"
+
+msgid "Smooth transitions in applications"
+msgstr "انتقالات سلسة في التطبيقات"
+
+msgid "Colors"
+msgstr "الألوان"
+
+msgid "Accent color"
+msgstr "لون التمييز"
+
+msgid "Highlights and selections"
+msgstr "التظليل والتحديد"
+
+msgid "Fonts"
+msgstr "الخطوط"
+
+msgid "Interface font"
+msgstr "خط الواجهة"
+
+msgid "Document font"
+msgstr "خط المستندات"
+
+msgid "Monospace font"
+msgstr "الخط ثابت العرض"
+
+msgid "Window title font"
+msgstr "خط عنوان النافذة"
+
+msgid "Text scaling"
+msgstr "تكبير النص"
+
+msgid "Makes all text larger or smaller"
+msgstr "يكبر أو يصغر كل النصوص"
+
+msgid "Antialiasing"
+msgstr "تنعيم الخطوط"
+
+msgid "Hinting"
+msgstr "تلميح الخطوط"
+
+msgid "Mouse pointer"
+msgstr "مؤشر الفأرة"
+
+msgid "Pointer theme"
+msgstr "سمة المؤشر"
+
+msgid "Pointer size"
+msgstr "حجم المؤشر"
+
+msgid "Focus"
+msgstr "التركيز"
+
+msgid "Click to focus"
+msgstr "التركيز بالنقر"
+
+msgid "Off: the window under the pointer gets the keyboard"
+msgstr "عند الإيقاف: النافذة تحت المؤشر تستقبل الكتابة"
+
+msgid "Raise window when focused"
+msgstr "رفع النافذة عند التركيز"
+
+msgid "Raise window automatically under the pointer"
+msgstr "رفع النافذة تلقائياً تحت المؤشر"
+
+msgid "Focus new windows"
+msgstr "التركيز على النوافذ الجديدة"
+
+msgid "Placement"
+msgstr "أماكن النوافذ"
+
+msgid "Smart placement"
+msgstr "توزيع ذكي"
+
+msgid "Open new windows where they overlap the least"
+msgstr "فتح النوافذ الجديدة في أقل مكان متداخل"
+
+msgid "Place windows manually"
+msgstr "وضع النوافذ يدوياً"
+
+msgid "Click to position every new window"
+msgstr "انقر لتحديد مكان كل نافذة جديدة"
+
+msgid "Moving and resizing"
+msgstr "التحريك وتغيير الحجم"
+
+msgid "Snap to edges"
+msgstr "الالتصاق بالحواف"
+
+msgid "Snap distance"
+msgstr "مسافة الالتصاق"
+
+msgid "Pixels"
+msgstr "بكسل"
+
+msgid "Show contents while moving"
+msgstr "إظهار المحتوى أثناء التحريك"
+
+msgid "Show contents while resizing"
+msgstr "إظهار المحتوى أثناء تغيير الحجم"
+
+msgid "Show size while resizing"
+msgstr "إظهار الحجم أثناء تغييره"
+
+msgid "Move a window by dragging with"
+msgstr "تحريك النافذة بالسحب مع"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Hide the title bar when maximized"
+msgstr "إخفاء شريط العنوان عند التكبير"
+
+msgid "Minimize to the desktop"
+msgstr "التصغير إلى سطح المكتب"
+
+msgid "Full screen spans all monitors"
+msgstr "ملء الشاشة يشمل كل الشاشات"
+
+msgid "Title bar"
+msgstr "شريط العنوان"
+
+msgid "Position and size"
+msgstr "الموضع والحجم"
+
+msgid "Position"
+msgstr "الموضع"
+
+msgid "Height"
+msgstr "الارتفاع"
+
+msgid "Pixels (scaled by the display DPI)"
+msgstr "بكسل (حسب دقة الشاشة)"
+
+msgid "Hide automatically"
+msgstr "إخفاء تلقائي"
+
+msgid "Opacity"
+msgstr "الشفافية"
+
+msgid "Needs a compositor"
+msgstr "يحتاج إلى مركّب رسومي"
+
+msgid "Scale"
+msgstr "المقياس"
+
+msgid "0 follows the display DPI"
+msgstr "0 يتبع دقة الشاشة"
+
+msgid "Taskbar"
+msgstr "شريط المهام"
+
+msgid "Task button width"
+msgstr "عرض زر المهمة"
+
+msgid "Show windows of all workspaces"
+msgstr "إظهار نوافذ كل مساحات العمل"
+
+msgid "Clock"
+msgstr "الساعة"
+
+msgid "Time format"
+msgstr "صيغة الوقت"
+
+msgid "Date format"
+msgstr "صيغة التاريخ"
+
+msgid "First day of the week"
+msgstr "أول أيام الأسبوع"
+
+msgid "Notifications and tray"
+msgstr "الإشعارات وشريط الأيقونات"
+
+msgid "Show notifications"
+msgstr "إظهار الإشعارات"
+
+msgid "The panel acts as the notification server"
+msgstr "اللوحة هي خادم الإشعارات"
+
+msgid "Notification duration (ms)"
+msgstr "مدة الإشعار (ملي ثانية)"
+
+msgid "Application indicators"
+msgstr "مؤشرات التطبيقات"
+
+msgid "Modern tray icons (StatusNotifier)"
+msgstr "أيقونات حديثة (StatusNotifier)"
+
+msgid "Classic tray icons"
+msgstr "أيقونات تقليدية"
+
+msgid "XEmbed"
+msgstr "XEmbed"
+
+msgid "Hidden tray items"
+msgstr "العناصر المخفية"
+
+msgid "Names separated by commas"
+msgstr "أسماء تفصلها فواصل"
+
+msgid "Sound and power"
+msgstr "الصوت والطاقة"
+
+msgid "Volume step"
+msgstr "خطوة الصوت"
+
+msgid "Percent per key press or scroll"
+msgstr "النسبة لكل ضغطة أو تمريرة"
+
+msgid "Power button"
+msgstr "زر الطاقة"
+
+msgid "Ask before logout, restart or shutdown"
+msgstr "السؤال قبل الخروج أو إعادة التشغيل أو الإطفاء"
+
+msgid "Lock the screen before suspend"
+msgstr "قفل الشاشة قبل السكون"
+
+msgid "Number of workspaces"
+msgstr "عدد مساحات العمل"
+
+msgid "Applied by restarting the window manager; open windows stay"
+msgstr "يطبق بإعادة تشغيل مدير النوافذ وتبقى النوافذ مفتوحة"
+
+msgid "Super + 1…9 switches workspace"
+msgstr "Super + 1…9 للانتقال بين المساحات"
+
+msgid "Super + Shift + 1…9 moves the window"
+msgstr "Super + Shift + 1…9 لنقل النافذة"
+
+msgid "Screen edges"
+msgstr "حواف الشاشة"
+
+msgid "Switch workspace at the screen edge"
+msgstr "تبديل المساحة عند حافة الشاشة"
+
+msgid "Edge delay (ms)"
+msgstr "تأخير الحافة (ملي ثانية)"
+
+msgid "Pointer"
+msgstr "المؤشر"
+
+msgid "Pointer speed"
+msgstr "سرعة المؤشر"
+
+msgid "-1 slowest, 1 fastest"
+msgstr "-1 الأبطأ، 1 الأسرع"
+
+msgid "Left-handed buttons"
+msgstr "أزرار اليد اليسرى"
+
+msgid "Middle click by pressing both buttons"
+msgstr "النقر الأوسط بالضغط على الزرين"
+
+msgid "Touchpad"
+msgstr "لوحة اللمس"
+
+msgid "Tap to click"
+msgstr "النقر باللمس"
+
+msgid "Natural scrolling"
+msgstr "تمرير طبيعي"
+
+msgid "Content follows your fingers"
+msgstr "المحتوى يتبع أصابعك"
+
+msgid "Disable while typing"
+msgstr "تعطيلها أثناء الكتابة"
+
+msgid "Clicks"
+msgstr "النقرات"
+
+msgid "Double-click speed (ms)"
+msgstr "سرعة النقر المزدوج (ملي ثانية)"
+
+msgid "Drag threshold (pixels)"
+msgstr "مسافة بدء السحب (بكسل)"
+
+msgid "This control is not available on this system"
+msgstr "هذا الخيار غير متاح على هذا الجهاز"
+
+msgid "Background"
+msgstr "الخلفية"
+
+msgid "Wallpaper"
+msgstr "صورة الخلفية"
+
+msgid "Image shown on the desktop"
+msgstr "الصورة المعروضة على سطح المكتب"
+
+msgid "Picture mode"
+msgstr "طريقة عرض الصورة"
+
+msgid "Background color"
+msgstr "لون الخلفية"
+
+msgid "Shown behind the picture or when there is none"
+msgstr "يظهر خلف الصورة أو عند عدم وجودها"
+
+msgid "Screen"
+msgstr "الشاشة"
+
+msgid "Brightness"
+msgstr "السطوع"
+
+msgid "No backlight found (brightnessctl or /sys/class/backlight)"
+msgstr "لا يوجد تحكم في الإضاءة (brightnessctl أو /sys/class/backlight)"
+
+msgid "Night light"
+msgstr "الإضاءة الليلية"
+
+msgid "Warmer colors in the evening (redshift or gammastep)"
+msgstr "ألوان أدفأ في المساء (redshift أو gammastep)"
+
+msgid "Night light temperature"
+msgstr "درجة حرارة الإضاءة الليلية"
+
+msgid "Kelvin, lower is warmer"
+msgstr "كلفن، الأقل أدفأ"
+
+msgid "Volume"
+msgstr "مستوى الصوت"
+
+msgid "No sound server found (wpctl, pactl or amixer)"
+msgstr "لا يوجد خادم صوت (wpctl أو pactl أو amixer)"
+
+msgid "Mute"
+msgstr "كتم"
+
+msgid "No sound server found"
+msgstr "لا يوجد خادم صوت"
+
+msgid "Wireless"
+msgstr "الاتصال اللاسلكي"
+
+msgid "Wi-Fi"
+msgstr "واي فاي"
+
+msgid "No Wi-Fi radio found (nmcli or rfkill)"
+msgstr "لا يوجد جهاز واي فاي (nmcli أو rfkill)"
+
+msgid "Bluetooth"
+msgstr "البلوتوث"
+
+msgid "No Bluetooth radio found (bluetoothctl or rfkill)"
+msgstr "لا يوجد جهاز بلوتوث (bluetoothctl أو rfkill)"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Display settings applied"
+msgstr "تم تطبيق إعدادات الشاشة"
+
+msgid "Display switched off"
+msgstr "تم إيقاف الشاشة"
+
+msgid "Primary display set"
+msgstr "تم تعيين الشاشة الأساسية"
+
+msgid "Arrangement applied"
+msgstr "تم تطبيق الترتيب"
+
+msgid "No display information is available (is a graphical session running?)"
+msgstr "لا تتوفر معلومات عن الشاشات (هل هناك جلسة رسومية؟)"
+
+msgid "Resolution"
+msgstr "الدقة"
+
+msgid "This display is off; applying turns it on"
+msgstr "هذه الشاشة مطفأة وستعمل عند التطبيق"
+
+msgid "Refresh rate (Hz)"
+msgstr "معدل التحديث (هرتز)"
+
+msgid "Orientation"
+msgstr "الاتجاه"
+
+msgid "Below 1 sharper but smaller, above 1 larger; applied with the resolution"
+msgstr "أقل من 1 أوضح وأصغر، وأكثر من 1 أكبر، ويطبق مع الدقة"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Make primary"
+msgstr "اجعلها أساسية"
+
+msgid "Turn off"
+msgstr "إيقاف"
+
+msgid "Primary display"
+msgstr "الشاشة الأساسية"
+
+msgid "Actions"
+msgstr "إجراءات"
+
+msgid "Arrange"
+msgstr "ترتيب"
+
+msgid "\"same-as\" mirrors the other display"
+msgstr "\"same-as\" تكرر الشاشة الأخرى"
+
+msgid "Default device changed"
+msgstr "تم تغيير الجهاز الافتراضي"
+
+msgid "Input"
+msgstr "الإدخال"
+
+msgid "Output"
+msgstr "الإخراج"
+
+msgid "No devices found"
+msgstr "لا توجد أجهزة"
+
+msgid "Needs PipeWire or PulseAudio (pactl)"
+msgstr "يحتاج PipeWire أو PulseAudio (pactl)"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Use"
+msgstr "استخدام"
+
+msgid "Default device"
+msgstr "الجهاز الافتراضي"
+
+msgid "Shortcut saved. Press \"Apply\" to use it now"
+msgstr "تم حفظ الاختصار. اضغط \"تطبيق\" لاستخدامه الآن"
+
+msgid "Window manager restarted"
+msgstr "تمت إعادة تشغيل مدير النوافذ"
+
+msgid "Could not restart the window manager. Log out and in instead"
+msgstr "تعذرت إعادة تشغيل مدير النوافذ. اخرج وادخل من جديد"
+
+msgid "Default shortcuts restored (backup: keys.bak)"
+msgstr "تمت استعادة الاختصارات الافتراضية (النسخة: keys.bak)"
+
+msgid "Add a shortcut"
+msgstr "إضافة اختصار"
+
+msgid "Click here and press the keys"
+msgstr "انقر هنا واضغط المفاتيح"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Keys"
+msgstr "المفاتيح"
+
+msgid "Needs Ctrl, Alt or Super; a clash with an existing shortcut is refused"
+msgstr "يحتاج Ctrl أو Alt أو Super، ويرفض التعارض مع اختصار موجود"
+
+msgid "Command"
+msgstr "الأمر"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Your shortcuts"
+msgstr "اختصاراتك"
+
+msgid "No shortcuts file yet"
+msgstr "لا يوجد ملف اختصارات بعد"
+
+msgid "Log in to the Nema session once, or press \"Restore defaults\""
+msgstr "ادخل جلسة نعمة مرة، أو اضغط \"استعادة الافتراضي\""
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Apply now"
+msgstr "طبق الآن"
+
+msgid "Restore defaults"
+msgstr "استعادة الافتراضي"
+
+msgid "Settings restored (%u applied, %u skipped). \"Undo\" returns to the previous state"
+msgstr "تمت استعادة الإعدادات (طبق %u وتخطى %u). \"تراجع\" يعيد الحالة السابقة"
+
+msgid "Profile saved"
+msgstr "تم حفظ الملف الشخصي"
+
+msgid "Undone"
+msgstr "تم التراجع"
+
+msgid "Export settings"
+msgstr "تصدير الإعدادات"
+
+msgid "Export"
+msgstr "تصدير"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Settings exported"
+msgstr "تم تصدير الإعدادات"
+
+msgid "Import settings"
+msgstr "استيراد الإعدادات"
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid "Save the current settings"
+msgstr "حفظ الإعدادات الحالية"
+
+msgid "Name, e.g. work or gaming"
+msgstr "اسم، مثل العمل أو الألعاب"
+
+msgid "Save profile"
+msgstr "حفظ ملف شخصي"
+
+msgid "Profile name"
+msgstr "اسم الملف الشخصي"
+
+msgid "Letters, digits, . _ -"
+msgstr "حروف وأرقام . _ -"
+
+msgid "Appearance, windows, panel, keyboard, mouse and system settings"
+msgstr "إعدادات المظهر والنوافذ واللوحة والكيبورد والفأرة والنظام"
+
+msgid "Profiles and automatic snapshots"
+msgstr "الملفات الشخصية واللقطات التلقائية"
+
+msgid "No profiles yet"
+msgstr "لا توجد ملفات شخصية بعد"
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "Automatic: saved before a restore or import"
+msgstr "تلقائي: يحفظ قبل الاستعادة أو الاستيراد"
+
+msgid "Undo last restore"
+msgstr "التراجع عن آخر استعادة"
+
+msgid "Export to a file…"
+msgstr "تصدير إلى ملف…"
+
+msgid "Import from a file…"
+msgstr "استيراد من ملف…"
+
+msgid "Computer name"
+msgstr "اسم الجهاز"
+
+msgid "Kernel"
+msgstr "النواة"
+
+msgid "Processor"
+msgstr "المعالج"
+
+msgid "Memory"
+msgstr "الذاكرة"
+
+msgid "Storage"
+msgstr "التخزين"
+
+msgid "Running for"
+msgstr "مدة التشغيل"
+
+msgid "Nema packages"
+msgstr "حزم نعمة"
+
+msgid "This computer"
+msgstr "هذا الجهاز"
+
+msgid "Settings file: %s"
+msgstr "ملف الإعدادات: %s"
+
+msgid "Keep at least one layout"
+msgstr "يجب إبقاء تخطيط واحد على الأقل"
+
+msgid "  (default)"
+msgstr "  (افتراضي)"
+
+msgid "Move up"
+msgstr "نقل لأعلى"
+
+msgid "Languages"
+msgstr "اللغات"
+
+msgid "Type a language, e.g. Arabic or ara(azerty)"
+msgstr "اكتب لغة، مثل Arabic أو ara(azerty)"
+
+msgid "Add a language"
+msgstr "إضافة لغة"
+
+msgid "Layout"
+msgstr "التخطيط"
+
+msgid "Up to 4 layouts. The first one is the default."
+msgstr "حتى 4 تخطيطات، والأول هو الافتراضي."
+
+msgid "The XKB layout list (evdev.lst) was not found; type the layout code."
+msgstr "لم يتم العثور على قائمة تخطيطات XKB (evdev.lst)، اكتب رمز التخطيط."
+
+msgid "Switching and keys"
+msgstr "التبديل والمفاتيح"
+
+msgid "Switch layout with"
+msgstr "تبديل التخطيط بـ"
+
+msgid "Handled by the keyboard system (XKB)"
+msgstr "يتولاه نظام لوحة المفاتيح (XKB)"
+
+msgid "Extra shortcut managed by the panel"
+msgstr "اختصار إضافي تديره اللوحة"
+
+msgid "Caps Lock key"
+msgstr "مفتاح Caps Lock"
+
+msgid "Key repeat"
+msgstr "تكرار المفاتيح"
+
+msgid "Delay before repeating (ms)"
+msgstr "التأخير قبل التكرار (ملي ثانية)"
+
+msgid "Repeat speed (per second)"
+msgstr "سرعة التكرار (في الثانية)"
+
+msgid "No startup applications"
+msgstr "لا توجد برامج بدء تشغيل"
+
+msgid "Lock screen and screen blanking"
+msgstr "قفل الشاشة وإطفاؤها"
+
+msgid "Lock after (seconds)"
+msgstr "القفل بعد (ثوان)"
+
+msgid "0 never locks. Read by the idle service."
+msgstr "0 لا يقفل أبداً. تقرأه خدمة الخمول."
+
+msgid "Turn the screen off after (seconds)"
+msgstr "إطفاء الشاشة بعد (ثوان)"
+
+msgid "0 never blanks"
+msgstr "0 لا تطفأ"
+
+msgid "Default applications"
+msgstr "التطبيقات الافتراضية"
+
+msgid "Web browser"
+msgstr "متصفح الإنترنت"
+
+msgid "Email"
+msgstr "البريد"
+
+msgid "Files"
+msgstr "الملفات"
+
+msgid "Text editor"
+msgstr "محرر النصوص"
+
+msgid "Terminal"
+msgstr "الطرفية"
+
+msgid "Used by the Terminal shortcut, the menu and \"Open in terminal\""
+msgstr "يستخدمها اختصار الطرفية والقائمة و\"فتح في الطرفية\""
+
+msgid "Images"
+msgstr "الصور"
+
+msgid "Video"
+msgstr "الفيديو"
+
+msgid "Music"
+msgstr "الموسيقى"
+
+msgid "PDF documents"
+msgstr "مستندات PDF"
+
+msgid "Startup applications"
+msgstr "برامج بدء التشغيل"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Add a startup application"
+msgstr "إضافة برنامج بدء تشغيل"
+
+msgid "Program"
+msgstr "البرنامج"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Automatic"
+msgstr "تلقائي"
+
+msgid "Zoom"
+msgstr "تكبير للملء"
+
+msgid "Centered"
+msgstr "توسيط"
+
+msgid "Fit"
+msgstr "احتواء"
+
+msgid "Stretched"
+msgstr "تمديد"
+
+msgid "Spanned"
+msgstr "على كل الشاشات"
+
+msgid "Tiled"
+msgstr "تكرار"
+
+msgid "None"
+msgstr "بدون"
+
+msgid "Grayscale"
+msgstr "تدرج رمادي"
+
+msgid "Subpixel (RGBA)"
+msgstr "بكسلات فرعية (RGBA)"
+
+msgid "Slight"
+msgstr "خفيف"
+
+msgid "Medium"
+msgstr "متوسط"
+
+msgid "Full"
+msgstr "كامل"
+
+msgid "Smallest"
+msgstr "الأصغر"
+
+msgid "Smaller"
+msgstr "أصغر جداً"
+
+msgid "Small"
+msgstr "صغير"
+
+msgid "Standard"
+msgstr "قياسي"
+
+msgid "Large"
+msgstr "كبير"
+
+msgid "Larger"
+msgstr "أكبر"
+
+msgid "Largest"
+msgstr "الأكبر"
+
+msgid "Blue"
+msgstr "أزرق"
+
+msgid "Teal"
+msgstr "أزرق مخضر"
+
+msgid "Green"
+msgstr "أخضر"
+
+msgid "Yellow"
+msgstr "أصفر"
+
+msgid "Orange"
+msgstr "برتقالي"
+
+msgid "Red"
+msgstr "أحمر"
+
+msgid "Pink"
+msgstr "وردي"
+
+msgid "Purple"
+msgstr "بنفسجي"
+
+msgid "Slate"
+msgstr "رمادي مزرق"
+
+msgid "Top"
+msgstr "أعلى"
+
+msgid "Bottom"
+msgstr "أسفل"
+
+msgid "Nema"
+msgstr "نعمة"
+
+msgid "Nord"
+msgstr "Nord"
+
+msgid "Saturday"
+msgstr "السبت"
+
+msgid "Sunday"
+msgstr "الأحد"
+
+msgid "Monday"
+msgstr "الإثنين"
+
+msgid "Alt + drag"
+msgstr "Alt + سحب"
+
+msgid "Super + drag"
+msgstr "Super + سحب"
+
+msgid "Ctrl + Alt + drag"
+msgstr "Ctrl + Alt + سحب"
+
+msgid "Alt + Shift"
+msgstr "Alt + Shift"
+
+msgid "Ctrl + Shift"
+msgstr "Ctrl + Shift"
+
+msgid "Alt + Space"
+msgstr "Alt + Space"
+
+msgid "Super + Space"
+msgstr "Super + Space"
+
+msgid "Ctrl + Space"
+msgstr "Ctrl + Space"
+
+msgid "Caps Lock"
+msgstr "Caps Lock"
+
+msgid "Both Shift keys"
+msgstr "زرا Shift معاً"
+
+msgid "Both Alt keys"
+msgstr "زرا Alt معاً"
+
+msgid "Both Ctrl keys"
+msgstr "زرا Ctrl معاً"
+
+msgid "Ctrl + Alt"
+msgstr "Ctrl + Alt"
+
+msgid "Normal"
+msgstr "عادي"
+
+msgid "Also acts as Esc"
+msgstr "يعمل أيضاً كـ Esc"
+
+msgid "Swap with Esc"
+msgstr "تبديل مع Esc"
+
+msgid "Acts as Ctrl"
+msgstr "يعمل كـ Ctrl"
+
+msgid "Acts as Backspace"
+msgstr "يعمل كـ Backspace"
+
+msgid "Acts as Super"
+msgstr "يعمل كـ Super"
+
+msgid "Disabled"
+msgstr "معطل"
+
+msgid "Ctrl + Alt + Space"
+msgstr "Ctrl + Alt + Space"
+
+msgid "Restored default settings"
+msgstr "تمت استعادة الإعدادات الافتراضية"
+
+msgid "System default"
+msgstr "افتراضي النظام"
+
+msgid "Choose a background"
+msgstr "اختر خلفية"
+
+msgid "Select"
+msgstr "اختيار"
+
+msgid "Choose image…"
+msgstr "اختيار صورة…"
+
+msgid "Accessibility"
+msgstr "إمكانية الوصول"
